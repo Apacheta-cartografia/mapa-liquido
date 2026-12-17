@@ -72,8 +72,8 @@ El wordmark actual es **tipográfico provisorio**: no se recibió el logo vector
 
 ### Panel inferior
 
-- Altura base con lista, altura de detalle y altura ampliada con handle.
-- Handle superior táctil; el botón alterna entre altura normal y ampliada.
+- Altura base con lista, altura de detalle, altura propia para una zona vacía y altura ampliada con handle.
+- Handle superior táctil; el botón alterna entre la altura normal y la ampliada.
 - Lista con kicker de zona/categoría, nombre serif, dirección y flecha.
 - Estado vacío con explicación honesta y botón para volver a todos los bares.
 - Créditos OSM/OpenFreeMap siempre visibles en el pie del panel.

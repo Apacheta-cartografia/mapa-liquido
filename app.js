@@ -271,7 +271,7 @@
   function setActiveZone(zoneId) {
     if (zoneId !== CONFIG.allZone && !state.zoneById.has(zoneId)) return;
 
-    const sheetWasTall = dom.sheet.classList.contains('is-detail') || dom.sheet.classList.contains('is-expanded');
+    const sheetClassesBefore = dom.sheet.className;
 
     state.activeZone = zoneId;
     clearSelectedBar();
@@ -292,7 +292,7 @@
       fitToActiveZone(650);
     };
 
-    if (sheetWasTall && !state.reduceMotion) {
+    if (sheetClassesBefore !== dom.sheet.className && !state.reduceMotion) {
       window.setTimeout(fit, 380);
     } else {
       fit();
@@ -323,6 +323,7 @@
 
     dom.resultsMeta.hidden = total === 0;
     dom.resultsMeta.textContent = total === 0 ? '' : `${total} ${total === 1 ? 'bar' : 'bares'}`;
+    dom.sheet.classList.toggle('is-empty', total === 0 && state.activeZone !== CONFIG.allZone);
 
     const fragment = document.createDocumentFragment();
 
@@ -396,7 +397,7 @@
 
     const text = document.createElement('p');
     text.textContent = zone
-      ? 'La zona ya está en el mapa, pero esta versión no tiene bares cargados ahí desde OpenStreetMap.'
+      ? 'No hay bares cargados en esta zona desde OpenStreetMap.'
       : 'Los datos de OpenStreetMap todavía no tienen bares cargados con los criterios de esta versión.';
 
     wrapper.append(sparkle, title, text);
@@ -494,7 +495,7 @@
     renderDetail(feature);
     dom.listView.hidden = true;
     dom.detailView.hidden = false;
-    dom.sheet.classList.remove('is-expanded');
+    dom.sheet.classList.remove('is-expanded', 'is-empty');
     dom.sheet.classList.add('is-detail');
     dom.sheetToggle.setAttribute('aria-expanded', 'false');
     dom.sheetScroll.scrollTop = 0;
@@ -573,19 +574,19 @@
     if (props.web) {
       const url = httpUrl(props.web);
       if (url) {
-        const link = createExternalLink(url, hostLabel(url));
+        const link = createExternalLink(url, '', hostLabel(url));
         facts.append(createFact('Web', link));
       }
     }
 
     if (props.instagram) {
       const url = normalizeInstagram(props.instagram);
-      if (url) facts.append(createFact('Instagram', createExternalLink(url, 'Abrir Instagram')));
+      if (url) facts.append(createFact('Instagram', createExternalLink(url, '', 'Abrir Instagram')));
     }
 
     if (props.facebook) {
       const url = normalizeFacebook(props.facebook);
-      if (url) facts.append(createFact('Facebook', createExternalLink(url, 'Abrir Facebook')));
+      if (url) facts.append(createFact('Facebook', createExternalLink(url, '', 'Abrir Facebook')));
     }
 
     if (props.telefono) {

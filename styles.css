@@ -391,6 +391,11 @@ a {
   height: clamp(360px, 60dvh, 620px);
 }
 
+.sheet.is-empty {
+  height: clamp(360px, 58vh, 560px);
+  height: clamp(360px, 58dvh, 560px);
+}
+
 .sheet.is-expanded {
   height: min(calc(100vh - var(--topbar-space) - 10px), 820px);
   height: min(calc(100dvh - var(--topbar-space) - 10px), 820px);
@@ -610,8 +615,8 @@ a {
 /* Empty / error state */
 
 .empty {
-  margin: 12px 0 8px;
-  padding: 24px 20px 22px;
+  margin: 10px 0 6px;
+  padding: 18px 18px 16px;
   border: 1px dashed var(--line-strong);
   border-radius: 20px;
   background: rgba(214, 192, 238, 0.035);
@@ -620,9 +625,9 @@ a {
 
 .empty__sparkle {
   display: block;
-  width: 22px;
-  height: 22px;
-  margin: 0 auto 12px;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto 8px;
   color: var(--pink-300);
 }
 
@@ -635,7 +640,7 @@ a {
   margin: 0;
   color: var(--cream);
   font-family: var(--font-serif);
-  font-size: 1.65rem;
+  font-size: 1.5rem;
   font-weight: 500;
   line-height: 1;
   text-wrap: balance;
@@ -643,14 +648,15 @@ a {
 
 .empty p {
   max-width: 34ch;
-  margin: 10px auto 0;
+  margin: 8px auto 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
 .empty .button {
-  margin-top: 16px;
+  min-height: 42px;
+  margin-top: 12px;
   flex: 0 0 auto;
 }
 
