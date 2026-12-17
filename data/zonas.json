@@ -1,0 +1,72 @@
+{
+  "proyecto": "Mapa Líquido",
+  "actualizado": "2026-12-16",
+  "bbox_orden": "[oeste, sur, este, norte]",
+  "zonas": [
+    {
+      "id": "aristides",
+      "nombre": "Arístides",
+      "detalle": "Arístides Villanueva",
+      "localidad": "Ciudad de Mendoza",
+      "bbox": [
+        -68.863,
+        -32.895,
+        -68.849,
+        -32.8895
+      ],
+      "cantidad": 18
+    },
+    {
+      "id": "alameda",
+      "nombre": "Alameda",
+      "detalle": "Paseo Alameda",
+      "localidad": "Ciudad de Mendoza",
+      "bbox": [
+        -68.84,
+        -32.885,
+        -68.833,
+        -32.8735
+      ],
+      "cantidad": 2
+    },
+    {
+      "id": "emilio-civit",
+      "nombre": "Emilio Civit",
+      "detalle": "Avenida Emilio Civit",
+      "localidad": "Ciudad de Mendoza",
+      "bbox": [
+        -68.8627,
+        -32.8906,
+        -68.8485,
+        -32.8853
+      ],
+      "cantidad": 0
+    },
+    {
+      "id": "san-martin",
+      "nombre": "San Martín",
+      "detalle": "Cañada y San Martín Sur",
+      "localidad": "Godoy Cruz",
+      "bbox": [
+        -68.859,
+        -32.956,
+        -68.8415,
+        -32.9015
+      ],
+      "cantidad": 7
+    },
+    {
+      "id": "chacras",
+      "nombre": "Chacras",
+      "detalle": "Chacras de Coria",
+      "localidad": "Luján de Cuyo",
+      "bbox": [
+        -68.889,
+        -32.993,
+        -68.872,
+        -32.973
+      ],
+      "cantidad": 5
+    }
+  ]
+}

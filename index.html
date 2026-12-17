@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Mapa Líquido · Bares del Gran Mendoza</title>
+  <meta name="description" content="Un visor para recorrer los bares del Gran Mendoza. Datos de OpenStreetMap, con verificación en curso de Flavia.">
+  <meta name="theme-color" content="#0d0614">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Mapa Líquido · Bares del Gran Mendoza">
+  <meta property="og:description" content="Un mapa para recorrer los bares del Gran Mendoza.">
+  <meta property="og:url" content="https://apacheta-cartografia.github.io/mapa-liquido/">
+
+  <link rel="canonical" href="https://apacheta-cartografia.github.io/mapa-liquido/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <div id="map" class="map" role="region" aria-label="Mapa interactivo de bares del Gran Mendoza"></div>
+    <div class="map-veil" aria-hidden="true"></div>
+
+    <div id="mapFallback" class="map-fallback" hidden>
+      <span class="sparkle" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 1.8c.55 5.8 4.4 9.65 10.2 10.2-5.8.55-9.65 4.4-10.2 10.2C11.45 16.4 7.6 12.55 1.8 12 7.6 11.45 11.45 7.6 12 1.8Z" fill="currentColor"/></svg>
+      </span>
+      <p>El mapa no está disponible en este momento.<br>La lista de bares sigue funcionando.</p>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="topbar__row">
+          <div class="brand">
+            <span class="brand__name">Mapa Líquido</span>
+            <span class="brand__by"><em>by Flavia</em><span class="brand__dot">·</span>Bares del Gran Mendoza</span>
+          </div>
+          <button class="icon-button" id="aboutButton" type="button" aria-label="Acerca de Mapa Líquido" aria-haspopup="dialog" aria-controls="aboutModal">
+            <span aria-hidden="true">i</span>
+          </button>
+        </div>
+        <div class="zone-chips" id="zoneChips" role="group" aria-label="Filtrar por zona"></div>
+      </div>
+    </header>
+
+    <div class="map-controls" id="mapControls" aria-label="Controles del mapa" hidden>
+      <button class="map-control" id="zoomIn" type="button" aria-label="Acercar el mapa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="map-control" id="zoomOut" type="button" aria-label="Alejar el mapa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <section class="sheet" id="sheet" aria-label="Bares del Gran Mendoza">
+      <button class="sheet__handle" id="sheetToggle" type="button" aria-expanded="false" aria-controls="sheetContent" aria-label="Ampliar o reducir el panel de bares">
+        <span class="sheet__grabber" aria-hidden="true"></span>
+      </button>
+
+      <div class="sheet__scroll" id="sheetContent">
+        <section class="view" id="listView">
+          <header class="sheet-head">
+            <p class="eyebrow" id="listEyebrow">Gran Mendoza</p>
+            <h1 class="sheet-title" id="listTitle">Elegí tu próxima parada</h1>
+            <p class="sheet-intro" id="listIntro">Un mapa para recorrer los bares del Gran Mendoza. Datos de OpenStreetMap, pendientes de verificación.</p>
+          </header>
+          <p class="results-meta" id="resultsMeta" aria-live="polite"></p>
+          <ul class="bar-list" id="barList">
+            <li class="list-status">Cargando bares…</li>
+          </ul>
+        </section>
+
+        <section class="view detail" id="detailView" hidden aria-labelledby="detailName"></section>
+      </div>
+
+      <p class="sheet__credit">
+        <span>Datos: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL)</span>
+        <span aria-hidden="true">·</span>
+        <span>Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles</span>
+      </p>
+    </section>
+  </div>
+
+  <div class="modal" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__card" role="document">
+      <button class="modal__close" id="closeAbout" type="button" data-close-modal aria-label="Cerrar">
+        <span aria-hidden="true">×</span>
+      </button>
+      <p class="modal__eyebrow">Sobre el proyecto</p>
+      <h2 class="modal__title" id="aboutTitle">Mapa Líquido</h2>
+      <p class="modal__lead">Una nueva forma de recorrer el territorio a través de los bares.</p>
+      <p>Este visor reúne bares del Gran Mendoza. Esta primera versión parte de datos de OpenStreetMap en cinco zonas y está pendiente de verificación. Flavia, editora del proyecto, es quien valida los datos.</p>
+      <div class="modal__credits">
+        <p><strong>Datos de bares:</strong> © OpenStreetMap contributors, disponibles bajo <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>.</p>
+        <p><strong>Mapa:</strong> MapLibre GL JS. Teselas y estilo base: OpenFreeMap / OpenMapTiles.</p>
+        <p><strong>Tipografías:</strong> Cormorant Garamond, Inter y Parisienne (Google Fonts).</p>
+      </div>
+      <a class="button button--ink" href="https://www.instagram.com/mapaliquido/" target="_blank" rel="noopener">
+        Seguir en Instagram
+        <svg class="button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+      <p class="modal__footer">by Flavia · desarrollo Apacheta Cartografía</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">Este visor necesita JavaScript para mostrar el mapa y la lista de bares.</div>
+  </noscript>
+</body>
+</html>

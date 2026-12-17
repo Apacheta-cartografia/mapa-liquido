@@ -1,0 +1,1158 @@
+{
+  "type": "FeatureCollection",
+  "name": "bares_mapa_liquido",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8525365,
+          -32.8926065
+        ]
+      },
+      "properties": {
+        "id": "osm-node-2711318427",
+        "nombre": "Antares",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva 153",
+        "calle": "Arístides Villanueva",
+        "altura": "153",
+        "horarios": null,
+        "web": "https://www.cervezaantares.com/",
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 2711318427,
+        "osm_url": "https://www.openstreetmap.org/node/2711318427",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8521594,
+          -32.8926613
+        ]
+      },
+      "properties": {
+        "id": "osm-node-5062761264",
+        "nombre": "Banana Bar",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 5062761264,
+        "osm_url": "https://www.openstreetmap.org/node/5062761264",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8552804,
+          -32.8923085
+        ]
+      },
+      "properties": {
+        "id": "osm-node-14473593901",
+        "nombre": "Basilixa's",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva",
+        "calle": "Arístides Villanueva",
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 14473593901,
+        "osm_url": "https://www.openstreetmap.org/node/14473593901",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8517448,
+          -32.8927507
+        ]
+      },
+      "properties": {
+        "id": "osm-node-5497829223",
+        "nombre": "Beerlin",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 5497829223,
+        "osm_url": "https://www.openstreetmap.org/node/5497829223",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8549678,
+          -32.8921917
+        ]
+      },
+      "properties": {
+        "id": "osm-node-11367490509",
+        "nombre": "Berlina Arístides",
+        "categoria": "pub",
+        "categoria_label": "Pub",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": "305",
+        "horarios": null,
+        "web": "https://menu.fu.do/berlina300/qr-menu",
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 11367490509,
+        "osm_url": "https://www.openstreetmap.org/node/11367490509",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8516688,
+          -32.892772
+        ]
+      },
+      "properties": {
+        "id": "osm-node-5497829222",
+        "nombre": "Birra House",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 5497829222,
+        "osm_url": "https://www.openstreetmap.org/node/5497829222",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8557373,
+          -32.8923104
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4699473991",
+        "nombre": "Buffalo Bar",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4699473991,
+        "osm_url": "https://www.openstreetmap.org/node/4699473991",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8529836,
+          -32.8928142
+        ]
+      },
+      "properties": {
+        "id": "osm-node-5062739169",
+        "nombre": "Ciervo",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 5062739169,
+        "osm_url": "https://www.openstreetmap.org/node/5062739169",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8514249,
+          -32.8929624
+        ]
+      },
+      "properties": {
+        "id": "osm-node-14473340101",
+        "nombre": "Coty Bar Drugstore",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva",
+        "calle": "Arístides Villanueva",
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 14473340101,
+        "osm_url": "https://www.openstreetmap.org/node/14473340101",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.855485,
+          -32.8920687
+        ]
+      },
+      "properties": {
+        "id": "osm-node-7246230886",
+        "nombre": "Ground Aristides",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 7246230886,
+        "osm_url": "https://www.openstreetmap.org/node/7246230886",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8525859,
+          -32.8929051
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4841805021",
+        "nombre": "Hangar 52",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva 168",
+        "calle": "Arístides Villanueva",
+        "altura": "168",
+        "horarios": "Mo-Su 18:00-01:00",
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4841805021,
+        "osm_url": "https://www.openstreetmap.org/node/4841805021",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8557279,
+          -32.8920194
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4424370380",
+        "nombre": "Jerome Brew Bar",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva",
+        "calle": "Arístides Villanueva",
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4424370380,
+        "osm_url": "https://www.openstreetmap.org/node/4424370380",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.854408,
+          -32.8925828
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4098367287",
+        "nombre": "John Dillinger",
+        "categoria": "pub",
+        "categoria_label": "Pub",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva 298",
+        "calle": "Arístides Villanueva",
+        "altura": "298",
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4098367287,
+        "osm_url": "https://www.openstreetmap.org/node/4098367287",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8558194,
+          -32.8920047
+        ]
+      },
+      "properties": {
+        "id": "osm-node-2082549507",
+        "nombre": "Johnny B Good",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva",
+        "calle": "Arístides Villanueva",
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 2082549507,
+        "osm_url": "https://www.openstreetmap.org/node/2082549507",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.85615,
+          -32.89195
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4326317792",
+        "nombre": "Le Merval",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva 383",
+        "calle": "Arístides Villanueva",
+        "altura": "383",
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4326317792,
+        "osm_url": "https://www.openstreetmap.org/node/4326317792",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8519484,
+          -32.8927561
+        ]
+      },
+      "properties": {
+        "id": "osm-node-14473627601",
+        "nombre": "Maldito Perro",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 14473627601,
+        "osm_url": "https://www.openstreetmap.org/node/14473627601",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8507926,
+          -32.8939967
+        ]
+      },
+      "properties": {
+        "id": "osm-node-12442729548",
+        "nombre": "Rabbit Lounge",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": "https://www.facebook.com/rabbitloungemza/",
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 12442729548,
+        "osm_url": "https://www.openstreetmap.org/node/12442729548",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8548521,
+          -32.8921706
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4098370389",
+        "nombre": "William Brown - Irish Pub",
+        "categoria": "pub",
+        "categoria_label": "Pub",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva 303",
+        "calle": "Arístides Villanueva",
+        "altura": "303",
+        "horarios": null,
+        "web": null,
+        "telefono": "+54 261 420 0693",
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4098370389,
+        "osm_url": "https://www.openstreetmap.org/node/4098370389",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8368542,
+          -32.8801369
+        ]
+      },
+      "properties": {
+        "id": "osm-node-5264694840",
+        "nombre": "C-Pikó",
+        "categoria": "pub",
+        "categoria_label": "Pub",
+        "zona": "alameda",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Avenida General San Martín 1998",
+        "calle": "Avenida General San Martín",
+        "altura": "1998",
+        "horarios": "Su, Tu-Th 19:30-02:00; Fr-Sa 19:30-02:30",
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 5264694840,
+        "osm_url": "https://www.openstreetmap.org/node/5264694840",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8367823,
+          -32.8821023
+        ]
+      },
+      "properties": {
+        "id": "osm-node-3457704008",
+        "nombre": "Oh Madrid Bar",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "alameda",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Remedios de Escalada",
+        "calle": "Remedios de Escalada",
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 3457704008,
+        "osm_url": "https://www.openstreetmap.org/node/3457704008",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8434776,
+          -32.9070853
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4642586748",
+        "nombre": "Cachivache Club",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "san-martin",
+        "localidad": "Godoy Cruz",
+        "direccion": "Avenida General San Martín",
+        "calle": "Avenida General San Martín",
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4642586748,
+        "osm_url": "https://www.openstreetmap.org/node/4642586748",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.84683,
+          -32.9197681
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4251475898",
+        "nombre": "Casa Rubik",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "san-martin",
+        "localidad": "Godoy Cruz",
+        "direccion": "Avenida General San Martín 411",
+        "calle": "Avenida General San Martín",
+        "altura": "411",
+        "horarios": null,
+        "web": null,
+        "telefono": "+54 9 261 6176805",
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4251475898,
+        "osm_url": "https://www.openstreetmap.org/node/4251475898",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8468204,
+          -32.9219954
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4564287886",
+        "nombre": "Euforia Bar",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "san-martin",
+        "localidad": "Godoy Cruz",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4564287886,
+        "osm_url": "https://www.openstreetmap.org/node/4564287886",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.849648,
+          -32.9309891
+        ]
+      },
+      "properties": {
+        "id": "osm-node-1705297138",
+        "nombre": "Martin Sur Bar & Restó",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "san-martin",
+        "localidad": "Godoy Cruz",
+        "direccion": "Avenida General San Martín Sur",
+        "calle": "Avenida General San Martín Sur",
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 1705297138,
+        "osm_url": "https://www.openstreetmap.org/node/1705297138",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8552786,
+          -32.9513535
+        ]
+      },
+      "properties": {
+        "id": "osm-node-4687762094",
+        "nombre": "parabar",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "san-martin",
+        "localidad": "Godoy Cruz",
+        "direccion": "Avenida General San Martín Sur 2500",
+        "calle": "Avenida General San Martín Sur",
+        "altura": "2500",
+        "horarios": "Mo-Su 18:00-04:00",
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 4687762094,
+        "osm_url": "https://www.openstreetmap.org/node/4687762094",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8431767,
+          -32.9044327
+        ]
+      },
+      "properties": {
+        "id": "osm-node-12999700801",
+        "nombre": "Pirca",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "san-martin",
+        "localidad": "Godoy Cruz",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 12999700801,
+        "osm_url": "https://www.openstreetmap.org/node/12999700801",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8509031,
+          -32.9350954
+        ]
+      },
+      "properties": {
+        "id": "osm-way-1430132285",
+        "nombre": "The Bricks",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "san-martin",
+        "localidad": "Godoy Cruz",
+        "direccion": "José Manuel Estrada 342",
+        "calle": "José Manuel Estrada",
+        "altura": "342",
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "way",
+        "osm_id": 1430132285,
+        "osm_url": "https://www.openstreetmap.org/way/1430132285",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8796603,
+          -32.9842507
+        ]
+      },
+      "properties": {
+        "id": "osm-node-3575221959",
+        "nombre": "Bar La Piadina",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "chacras",
+        "localidad": "Chacras de Coria, Luján de Cuyo",
+        "direccion": "Italia 5723",
+        "calle": "Italia",
+        "altura": "5723",
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 3575221959,
+        "osm_url": "https://www.openstreetmap.org/node/3575221959",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8854443,
+          -32.9905431
+        ]
+      },
+      "properties": {
+        "id": "osm-node-6481828278",
+        "nombre": "Barijho",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "chacras",
+        "localidad": "Chacras de Coria, Luján de Cuyo",
+        "direccion": null,
+        "calle": null,
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 6481828278,
+        "osm_url": "https://www.openstreetmap.org/node/6481828278",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8810572,
+          -32.9855543
+        ]
+      },
+      "properties": {
+        "id": "osm-node-3128565260",
+        "nombre": "Jerome Brew Pub Chacras de Coria",
+        "categoria": "pub",
+        "categoria_label": "Pub",
+        "zona": "chacras",
+        "localidad": "Chacras de Coria, Luján de Cuyo",
+        "direccion": "Italia 5572",
+        "calle": "Italia",
+        "altura": "5572",
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 3128565260,
+        "osm_url": "https://www.openstreetmap.org/node/3128565260",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.875882,
+          -32.9759081
+        ]
+      },
+      "properties": {
+        "id": "osm-node-5178676127",
+        "nombre": "We Are Chiringuito",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "chacras",
+        "localidad": "Chacras de Coria, Luján de Cuyo",
+        "direccion": "Darragueira 6841",
+        "calle": "Darragueira",
+        "altura": "6841",
+        "horarios": null,
+        "web": null,
+        "telefono": "+54 261 390 9125",
+        "instagram": null,
+        "facebook": "https://es-la.facebook.com/chiringuito/",
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 5178676127,
+        "osm_url": "https://www.openstreetmap.org/node/5178676127",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8841899,
+          -32.9869606
+        ]
+      },
+      "properties": {
+        "id": "osm-node-3225036419",
+        "nombre": "Willis Bar",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "chacras",
+        "localidad": "Chacras de Coria, Luján de Cuyo",
+        "direccion": "Mitre 1371",
+        "calle": "Mitre",
+        "altura": "1371",
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 3225036419,
+        "osm_url": "https://www.openstreetmap.org/node/3225036419",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-16"
+      }
+    }
+  ]
+}
