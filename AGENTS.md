@@ -90,6 +90,7 @@ Si se actualizan datos desde OSM:
 
 - Rama `main`, raíz del repo, GitHub Pages activo.
 - URL: https://apacheta-cartografia.github.io/mapa-liquido/
+- Al cambiar cualquier JS o CSS propio, subir el número `?v=` de todos en `index.html`. GitHub Pages los deja en caché 10 minutos y, sin eso, el navegador puede mezclar versiones.
 - Un push a `main` publica en uno o dos minutos. Para cambios importantes conviene rama + PR y revisión de Flavia.
 - Flavia no usa GitHub: entra con su clave desde "Acerca de" → "Soy Flavia". Ver `docs/EDICION.md`.
 
