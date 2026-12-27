@@ -2,24 +2,27 @@
   'use strict';
 
   // Herramientas de Flavia sobre el mismo visor: aparecen al entrar con su clave.
-  const { servicio, combinar, DatosError } = window.MapaLiquidoDatos;
+  const { servicio, combinar, combinarZonas, DatosError } = window.MapaLiquidoDatos;
   const app = window.MapaLiquido;
   if (!servicio) return;
 
   const EDITOR = 'Flavia';
   const BOUNDS = [[-69.15, -33.2], [-68.55, -32.7]];
   const MIN_PLACE_ZOOM = 14;
-  const VIEWS = ['place', 'form', 'pending'];
+  const VIEWS = ['place', 'form', 'pending', 'zones', 'area', 'zone'];
   const STYLES = ['Coctelería elegante', 'Coctelería de autor', 'Cervecería'];
   const TEXT_FIELDS = ['nombre', 'precio', 'zona', 'localidad', 'direccion', 'resena', 'horarios', 'instagram', 'telefono', 'web', 'facebook', 'descripcion'];
+  const ZONE_FIELDS = ['nombre', 'localidad', 'detalle'];
 
   const $ = (id) => document.getElementById(id);
   const form = $('barForm');
+  const zoneForm = $('zoneForm');
   const reduceMotion = app.state.reduceMotion;
 
   const state = {
-    view: null,    // place | form | pending; null es el visor común
+    view: null,    // una de VIEWS; null es el visor común
     editing: null, // { id: string|null, coords: [lon, lat], original: valores del formulario }
+    zone: null,    // { id: string|null, bbox, moved, original: valores del formulario }
     pin: null,
     busy: false,
     activation: '', // código del enlace para elegir la clave
@@ -39,6 +42,16 @@
     $('addBar').addEventListener('click', () => startPlacing(null));
     $('openPending').addEventListener('click', openPending);
     $('pendingBack').addEventListener('click', finishEditing);
+    $('openZones').addEventListener('click', openZones);
+    $('zonesBack').addEventListener('click', finishEditing);
+    $('addZone').addEventListener('click', () => startArea(null));
+    $('areaOk').addEventListener('click', confirmArea);
+    $('areaCancel').addEventListener('click', () => (state.zone ? showView('zone') : openZones()));
+    $('moveArea').addEventListener('click', () => startArea(state.zone.bbox));
+    $('zoneBack').addEventListener('click', cancelZone);
+    $('removeZone').addEventListener('click', removeZone);
+    zoneForm.addEventListener('submit', saveZone);
+    window.addEventListener('resize', layoutFrame, { passive: true });
     $('onlyPending').addEventListener('change', syncFilter);
     $('placeOk').addEventListener('click', confirmPlace);
     $('placeHere').addEventListener('click', goToMyLocation);
@@ -55,7 +68,7 @@
     $('f-zona').addEventListener('change', syncLocalidad);
     form.addEventListener('submit', saveBar);
     window.addEventListener('beforeunload', (event) => {
-      if (state.busy || hasChanges()) event.preventDefault();
+      if (state.busy || hasChanges() || zoneHasChanges()) event.preventDefault();
     });
 
     app.onDetail.push(({ feature, top }) => {
@@ -66,7 +79,6 @@
       top.append(edit);
     });
     app.onReady.push(() => {
-      renderZoneOptions();
       syncRole();
       const code = /^#activar=(\w+)$/.exec(window.location.hash);
       if (code) state.activation = code[1];
@@ -176,17 +188,21 @@
     app.dom.listView.hidden = Boolean(view) || Boolean(app.state.selectedId);
     app.dom.detailView.hidden = Boolean(view) || !app.state.selectedId;
     app.dom.sheet.classList.remove('is-expanded', 'is-empty');
-    app.dom.sheet.classList.toggle('is-place', view === 'place');
-    app.dom.sheet.classList.toggle('is-detail', view ? view !== 'place' : Boolean(app.state.selectedId));
-    $('sheetToggle').hidden = view === 'place';
+    const onMap = view === 'place' || view === 'area';
+    app.dom.sheet.classList.toggle('is-place', onMap);
+    app.dom.sheet.classList.toggle('is-detail', view ? !onMap : Boolean(app.state.selectedId));
+    $('sheetToggle').hidden = onMap;
     $('saveBar').hidden = view !== 'form';
+    $('saveZone').hidden = view !== 'zone';
     $('crosshair').hidden = view !== 'place';
+    $('zoneFrame').hidden = view !== 'area';
     app.dom.sheetScroll.scrollTop = 0;
     syncPin();
   }
 
   function finishEditing() {
     state.editing = null;
+    state.zone = null;
     showView(null);
     app.refreshList();
   }
@@ -202,10 +218,12 @@
     const bar = feature.properties;
     const values = { verificado: bar.estado === 'verificado', estilos: (bar.estilos || []).join('|') };
     TEXT_FIELDS.forEach((field) => { values[field] = String(bar[field] || ''); });
+    if (!app.state.zoneById.has(bar.zona)) values.zona = ''; // sin zona, o de una zona quitada
     openForm(bar.id, feature.geometry.coordinates.slice(0, 2), values);
   }
 
   function openForm(id, coords, values) {
+    renderZoneOptions();
     state.editing = { id, coords, original: { ...values, coords: coords.join() } };
     TEXT_FIELDS.forEach((field) => { form.elements[field].value = values[field] || ''; });
     form.querySelectorAll('[name="precio"]').forEach((radio) => { radio.checked = radio.value === (values.precio || ''); });
@@ -308,7 +326,7 @@
         feature = newFeature(newId(values.nombre), coords);
       }
       applyValues(feature, values, coords, id ? changed : [...TEXT_FIELDS, 'estilos', 'verificado']);
-      await servicio.guardarBar(feature);
+      await servicio.guardarBares([feature]);
       finishEditing();
       app.setBars(combinar(app.state.bars, [{ id: feature.properties.id, feature }]));
       app.selectBar(feature.properties.id);
@@ -402,6 +420,249 @@
   function failField(field, message) {
     showError($('formError'), new DatosError(message));
     form.elements[field].focus();
+  }
+
+  /* ---------- Zonas ---------- */
+
+  function openZones() {
+    state.zone = null;
+    $('zoneList').replaceChildren(...app.state.zones.map((zone) => {
+      const count = zoneBarIds(zone.id).length;
+      const item = app.element('li', 'bar-list__item');
+      const button = app.element('button', 'bar-card');
+      const text = app.element('span', 'bar-card__text');
+      button.type = 'button';
+      button.addEventListener('click', () => openZone(zone));
+      text.append(
+        app.element('span', 'bar-card__name', zone.nombre),
+        app.element('span', 'bar-card__meta', `${count} ${count === 1 ? 'bar' : 'bares'}`)
+      );
+      button.append(text, app.element('span', 'bar-card__meta', 'Editar'));
+      item.append(button);
+      return item;
+    }));
+    showView('zones');
+  }
+
+  function openZone(zone) {
+    const original = {};
+    ZONE_FIELDS.forEach((field) => { original[field] = zone[field] || ''; });
+    fillZone(zone.id, zone.bbox, original, zoneBarIds(zone.id));
+    if (app.state.map) {
+      const [west, south, east, north] = zone.bbox;
+      const { height } = $('map').getBoundingClientRect();
+      app.state.map.fitBounds([[west, south], [east, north]], {
+        padding: { top: 90, bottom: Math.round(height * 0.62), left: 20, right: 20 },
+        duration: reduceMotion ? 0 : 450
+      });
+    }
+  }
+
+  function fillZone(id, bbox, values, barIds) {
+    state.zone = { id, bbox, moved: !id, original: { ...values, bars: [...barIds].sort().join() } };
+    ZONE_FIELDS.forEach((field) => { zoneForm.elements[field].value = values[field] || ''; });
+    renderZoneBars(barIds);
+    $('zoneTitle').textContent = id ? values.nombre : 'Zona nueva';
+    $('removeZoneBox').hidden = !id;
+    $('zoneError').hidden = true;
+    showView('zone');
+  }
+
+  function zoneBarIds(zoneId) {
+    return app.state.bars.filter(({ properties }) => properties.zona === zoneId).map(({ properties }) => properties.id);
+  }
+
+  // Se ofrecen los bares marcados y los que caen dentro del área.
+  function renderZoneBars(selected) {
+    const { id, bbox } = state.zone;
+    const bars = app.state.bars.filter(({ geometry, properties }) => (
+      selected.includes(properties.id) || properties.zona === id || inside(bbox, geometry.coordinates)
+    ));
+    $('zoneBars').replaceChildren(...bars.map(({ properties }) => {
+      const label = app.element('label', 'check');
+      const input = app.element('input');
+      const text = app.element('span', '', properties.nombre || 'Bar sin nombre');
+      const other = properties.zona !== id && app.state.zoneById.get(properties.zona);
+      input.type = 'checkbox';
+      input.value = properties.id;
+      input.checked = selected.includes(properties.id);
+      if (other) text.append(app.element('small', '', `Ahora está en ${other.nombre}`));
+      label.append(input, text);
+      return label;
+    }));
+    if (!bars.length) $('zoneBars').append(app.element('p', 'field__hint', 'Todavía no hay bares en esta área.'));
+  }
+
+  function checkedZoneBars() {
+    return [...$('zoneBars').querySelectorAll('input:checked')].map((input) => input.value);
+  }
+
+  function readZone() {
+    const values = { bars: checkedZoneBars().sort().join() };
+    ZONE_FIELDS.forEach((field) => { values[field] = zoneForm.elements[field].value.replace(/\s+/g, ' ').trim(); });
+    return values;
+  }
+
+  function zoneHasChanges() {
+    if (!state.zone) return false;
+    const values = readZone();
+    return state.zone.moved || Object.keys(values).some((field) => values[field] !== state.zone.original[field]);
+  }
+
+  async function cancelZone() {
+    if (state.busy) return;
+    if (zoneHasChanges() && !(await confirmDialog('¿Salir sin guardar?', 'Lo que cambiaste en esta zona se va a perder.', 'Salir sin guardar', 'Seguir editando'))) return;
+    openZones();
+  }
+
+  function startArea(bbox) {
+    if (!app.state.map) {
+      toast('El mapa no cargó. Recargá la página para poder marcar la zona.');
+      return;
+    }
+    showView('area');
+    layoutFrame();
+    if (!bbox) return;
+    const frame = frameBox();
+    const [west, south, east, north] = bbox;
+    app.state.map.fitBounds([[west, south], [east, north]], {
+      padding: { top: frame.top, bottom: frame.height - frame.bottom, left: frame.left, right: frame.width - frame.right },
+      duration: reduceMotion ? 0 : 450
+    });
+  }
+
+  // El recuadro ocupa el mapa que queda libre entre el encabezado y el panel.
+  function layoutFrame() {
+    if (state.view !== 'area') return;
+    const top = app.dom.topbar.querySelector('.topbar__row').getBoundingClientRect().bottom + 14;
+    const bottom = app.dom.sheet.getBoundingClientRect().top - 14;
+    $('zoneFrame').style.top = `${top}px`;
+    $('zoneFrame').style.height = `${Math.max(bottom - top, 60)}px`;
+  }
+
+  function frameBox() {
+    const frame = $('zoneFrame').getBoundingClientRect();
+    const map = $('map').getBoundingClientRect();
+    return {
+      left: frame.left - map.left, right: frame.right - map.left,
+      top: frame.top - map.top, bottom: frame.bottom - map.top,
+      width: map.width, height: map.height
+    };
+  }
+
+  function confirmArea() {
+    app.state.map.stop();
+    const { left, right, top, bottom } = frameBox();
+    const [west, south] = roundCoords(app.state.map.unproject([left, bottom]));
+    const [east, north] = roundCoords(app.state.map.unproject([right, top]));
+    const bbox = [west, south, east, north];
+    if (state.zone) {
+      const selected = checkedZoneBars();
+      state.zone.bbox = bbox;
+      state.zone.moved = true;
+      renderZoneBars(selected);
+      showView('zone');
+      return;
+    }
+    // Una zona nueva arranca con los bares del área que no tienen zona.
+    const free = app.state.bars.filter(({ geometry, properties }) => (
+      inside(bbox, geometry.coordinates) && !app.state.zoneById.has(properties.zona)
+    ));
+    fillZone(null, bbox, {}, free.map(({ properties }) => properties.id));
+    $('z-nombre').focus({ preventScroll: true });
+  }
+
+  async function saveZone(event) {
+    event.preventDefault();
+    if (state.busy || !state.zone) return;
+    $('zoneError').hidden = true;
+    const values = readZone();
+    const { id, bbox, moved, original } = state.zone;
+    const repeated = app.state.zones.some((zone) => zone.id !== id && plain(zone.nombre) === plain(values.nombre));
+
+    if (!values.nombre) return failZone('nombre', 'Falta el nombre de la zona.');
+    if (repeated || plain(values.nombre) === 'todos') return failZone('nombre', 'Ya hay una zona con ese nombre.');
+    if (!values.localidad) return failZone('localidad', 'Escribí la localidad de la zona.');
+    if (!zoneHasChanges()) {
+      openZones();
+      return;
+    }
+
+    setZoneSaving(true);
+    try {
+      // Parte de lo último guardado, por si hubo cambios desde otro dispositivo.
+      const [barChanges, zoneChanges] = await Promise.all([servicio.cambios(), servicio.cambiosZonas()]);
+      const zones = combinarZonas(app.state.zones, zoneChanges);
+      const bars = combinar(app.state.bars, barChanges);
+      const current = id && zones.find((zone) => zone.id === id);
+      if (id && !current) throw new DatosError('Esta zona ya no está en el mapa.');
+
+      const zone = { ...(current || { id: newId(values.nombre, 'zona') }) };
+      ZONE_FIELDS.forEach((field) => { if (!id || values[field] !== original[field]) zone[field] = values[field]; });
+      if (moved) Object.assign(zone, { bbox, area_manual: true });
+
+      const before = original.bars.split(',');
+      const after = values.bars.split(',');
+      const moves = bars.filter(({ properties: bar }) => {
+        if (!after.includes(bar.id)) return before.includes(bar.id);
+        return bar.zona !== zone.id || (values.localidad !== original.localidad && bar.localidad === original.localidad);
+      }).map((feature) => {
+        const copy = structuredClone(feature);
+        const belongs = after.includes(copy.properties.id);
+        copy.properties.zona = belongs ? zone.id : null;
+        if (belongs) copy.properties.localidad = zone.localidad;
+        copy.properties.actualizado = today();
+        return copy;
+      });
+
+      await servicio.guardarZona(zone);
+      state.zone.id = zone.id; // si fallan los bares, reintentar no crea otra zona
+      if (moves.length) await servicio.guardarBares(moves);
+
+      finishEditing();
+      app.setZones(combinarZonas(zones, [{ id: zone.id, zona: zone }]));
+      app.setBars(combinar(bars, moves.map((feature) => ({ id: feature.properties.id, feature }))));
+      app.setActiveZone(zone.id);
+      toast('Guardado. La zona ya está en el mapa.');
+    } catch (error) {
+      showError($('zoneError'), error);
+      handleExpired(error);
+    } finally {
+      setZoneSaving(false);
+    }
+  }
+
+  async function removeZone() {
+    if (state.busy || !state.zone) return;
+    const zone = app.state.zoneById.get(state.zone.id);
+    if (!(await confirmDialog(`¿Quitar la zona ${zone.nombre}?`, 'Sus bares no se borran: siguen en el mapa, sin zona.', 'Quitar la zona', 'Cancelar'))) return;
+
+    setZoneSaving(true);
+    try {
+      await servicio.quitarZona(zone);
+      finishEditing();
+      app.setZones(app.state.zones.filter(({ id }) => id !== zone.id));
+      app.setBars(app.state.bars);
+      app.setActiveZone(app.state.activeZone);
+      toast(`La zona ${zone.nombre} ya no está. Sus bares siguen en el mapa.`);
+    } catch (error) {
+      showError($('zoneError'), error);
+      handleExpired(error);
+    } finally {
+      setZoneSaving(false);
+    }
+  }
+
+  function setZoneSaving(busy) {
+    state.busy = busy;
+    ['saveZoneButton', 'zoneBack'].forEach((id) => { $(id).disabled = busy; });
+    zoneForm.querySelectorAll('input, button').forEach((field) => { field.disabled = busy; });
+    $('saveZoneButton').textContent = busy ? 'Guardando…' : 'Guardar';
+  }
+
+  function failZone(field, message) {
+    showError($('zoneError'), new DatosError(message));
+    zoneForm.elements[field].focus();
   }
 
   /* ---------- Reseñas por aprobar ---------- */
@@ -588,7 +849,13 @@
   }
 
   function zoneAt([lon, lat]) {
-    return app.state.zones.find(({ bbox: [west, south, east, north] }) => lon >= west && lon <= east && lat >= south && lat <= north);
+    // Si dos zonas se superponen, gana la más chica.
+    const size = ({ bbox: [west, south, east, north] }) => (east - west) * (north - south);
+    return app.state.zones.filter(({ bbox }) => inside(bbox, [lon, lat])).sort((a, b) => size(a) - size(b))[0];
+  }
+
+  function inside([west, south, east, north], [lon, lat]) {
+    return lon >= west && lon <= east && lat >= south && lat <= north;
   }
 
   /* ---------- Utilidades ---------- */
@@ -635,9 +902,9 @@
     return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
 
-  function newId(name) {
-    const slug = plain(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bar';
-    return `manual-${slug}-${Date.now().toString(36)}`;
+  function newId(name, prefix = 'manual') {
+    const slug = plain(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nuevo';
+    return `${prefix}-${slug}-${Date.now().toString(36)}`;
   }
 
   function normalizeWeb(value) {

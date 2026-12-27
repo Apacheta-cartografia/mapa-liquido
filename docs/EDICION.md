@@ -5,7 +5,8 @@
 1. En el mapa, tocar la **i** y después **Soy Flavia**. También sirve entrar directo con `https://apacheta-cartografia.github.io/mapa-liquido/#flavia`.
 2. Escribir la clave. El dispositivo la recuerda hasta tocar **Salir de la edición**.
 3. Tocar un bar y **Editar este bar**, o **+ Agregar bar**.
-4. En **Reseñas** aparecen las del público para aprobar o borrar. Ninguna se publica sola.
+4. En **Zonas** se crean zonas nuevas y se cambia el nombre, el área, los bares o la descripción de las que hay. Quitar una zona no borra sus bares: siguen en el mapa, sin zona.
+5. En **Reseñas** aparecen las del público para aprobar o borrar. Ninguna se publica sola.
 
 Los cambios se ven en el mapa apenas se guardan.
 
@@ -22,13 +23,13 @@ El usuario interno es `flavia@mapaliquido.example`, un correo que no existe ni r
 
 ## Permisos
 
-- Cualquiera lee los bares y las reseñas aprobadas, y puede enviar una reseña, que entra pendiente.
-- Solo los usuarios de la tabla `editoras` cambian bares y ven, aprueban o borran reseñas.
+- Cualquiera lee los bares, las zonas y las reseñas aprobadas, y puede enviar una reseña, que entra pendiente.
+- Solo los usuarios de la tabla `editoras` cambian bares y zonas, y ven, aprueban o borran reseñas.
 - Hay un tope de 30 reseñas sin revisar por bar y 300 en total, para frenar el spam.
 
 ## Si Supabase no responde
 
-El plan gratuito puede pausar un proyecto que pasa un tiempo sin uso. En ese caso el mapa sigue con los bares de `data/bares.geojson`, sin los cambios de Flavia ni las reseñas, hasta reactivarlo desde el panel de Supabase.
+El plan gratuito puede pausar un proyecto que pasa un tiempo sin uso. En ese caso el mapa sigue con los bares de `data/bares.geojson` y las zonas de `data/zonas.json`, sin los cambios de Flavia ni las reseñas, hasta reactivarlo desde el panel de Supabase.
 
 ## Probar sin publicar
 
