@@ -9,6 +9,7 @@
   const EDITOR = 'Flavia';
   const BOUNDS = [[-69.15, -33.2], [-68.55, -32.7]];
   const MIN_PLACE_ZOOM = 14;
+  const MIN_AREA = 0.0008; // lado mínimo de una zona, en grados (unos 80 m)
   const VIEWS = ['place', 'form', 'pending', 'zones', 'area', 'zone'];
   const STYLES = ['Coctelería elegante', 'Coctelería de autor', 'Cervecería'];
   const TEXT_FIELDS = ['nombre', 'precio', 'zona', 'localidad', 'direccion', 'resena', 'horarios', 'instagram', 'telefono', 'web', 'facebook', 'descripcion'];
@@ -23,6 +24,8 @@
     view: null,    // una de VIEWS; null es el visor común
     editing: null, // { id: string|null, coords: [lon, lat], original: valores del formulario }
     zone: null,    // { id: string|null, bbox, moved, original: valores del formulario }
+    area: null,    // bbox que se está estirando en la vista area
+    handles: [],
     pin: null,
     busy: false,
     activation: '', // código del enlace para elegir la clave
@@ -46,12 +49,11 @@
     $('zonesBack').addEventListener('click', finishEditing);
     $('addZone').addEventListener('click', () => startArea(null));
     $('areaOk').addEventListener('click', confirmArea);
-    $('areaCancel').addEventListener('click', () => (state.zone ? showView('zone') : openZones()));
+    $('areaCancel').addEventListener('click', () => (state.zone ? showZone() : openZones()));
     $('moveArea').addEventListener('click', () => startArea(state.zone.bbox));
     $('zoneBack').addEventListener('click', cancelZone);
     $('removeZone').addEventListener('click', removeZone);
     zoneForm.addEventListener('submit', saveZone);
-    window.addEventListener('resize', layoutFrame, { passive: true });
     $('onlyPending').addEventListener('change', syncFilter);
     $('placeOk').addEventListener('click', confirmPlace);
     $('placeHere').addEventListener('click', goToMyLocation);
@@ -195,9 +197,9 @@
     $('saveBar').hidden = view !== 'form';
     $('saveZone').hidden = view !== 'zone';
     $('crosshair').hidden = view !== 'place';
-    $('zoneFrame').hidden = view !== 'area';
     app.dom.sheetScroll.scrollTop = 0;
     syncPin();
+    syncFrame();
   }
 
   function finishEditing() {
@@ -448,14 +450,6 @@
     const original = {};
     ZONE_FIELDS.forEach((field) => { original[field] = zone[field] || ''; });
     fillZone(zone.id, zone.bbox, original, zoneBarIds(zone.id));
-    if (app.state.map) {
-      const [west, south, east, north] = zone.bbox;
-      const { height } = $('map').getBoundingClientRect();
-      app.state.map.fitBounds([[west, south], [east, north]], {
-        padding: { top: 90, bottom: Math.round(height * 0.62), left: 20, right: 20 },
-        duration: reduceMotion ? 0 : 450
-      });
-    }
   }
 
   function fillZone(id, bbox, values, barIds) {
@@ -465,7 +459,12 @@
     $('zoneTitle').textContent = id ? values.nombre : 'Zona nueva';
     $('removeZoneBox').hidden = !id;
     $('zoneError').hidden = true;
+    showZone();
+  }
+
+  function showZone() {
     showView('zone');
+    fitArea(state.zone.bbox);
   }
 
   function zoneBarIds(zoneId) {
@@ -476,9 +475,9 @@
   function renderZoneBars(selected) {
     const { id, bbox } = state.zone;
     const bars = app.state.bars.filter(({ geometry, properties }) => (
-      selected.includes(properties.id) || properties.zona === id || inside(bbox, geometry.coordinates)
+      selected.includes(properties.id) || (id && properties.zona === id) || inside(bbox, geometry.coordinates)
     ));
-    $('zoneBars').replaceChildren(...bars.map(({ properties }) => {
+    $('zoneBars').replaceChildren(...bars.map(({ geometry, properties }) => {
       const label = app.element('label', 'check');
       const input = app.element('input');
       const text = app.element('span', '', properties.nombre || 'Bar sin nombre');
@@ -487,6 +486,7 @@
       input.value = properties.id;
       input.checked = selected.includes(properties.id);
       if (other) text.append(app.element('small', '', `Ahora está en ${other.nombre}`));
+      else if (!inside(bbox, geometry.coordinates)) text.append(app.element('small', '', 'Queda fuera del área'));
       label.append(input, text);
       return label;
     }));
@@ -520,56 +520,129 @@
       toast('El mapa no cargó. Recargá la página para poder marcar la zona.');
       return;
     }
+    $('toast').hidden = true;
+    state.area = bbox ? [...bbox] : null;
     showView('area');
-    layoutFrame();
+    if (bbox) {
+      fitArea(bbox);
+      return;
+    }
+    // Arranca con un recuadro en el medio de lo que se está viendo.
+    const { top, bottom, left, right } = freeBox();
+    const inset = Math.min(right - left, bottom - top) * 0.12;
+    const [west, south] = roundCoords(app.state.map.unproject([left + inset, bottom - inset]));
+    const [east, north] = roundCoords(app.state.map.unproject([right - inset, top + inset]));
+    state.area = [west, south, east, north];
+    syncFrame();
+  }
+
+  // Parte del mapa que queda libre entre el encabezado, los controles y el panel.
+  function freeBox() {
+    const map = $('map').getBoundingClientRect();
+    const top = app.dom.topbar.querySelector('.topbar__row').getBoundingClientRect().bottom - map.top + 40;
+    const bottom = app.dom.sheet.getBoundingClientRect().top - map.top - 28;
+    return { top, bottom: Math.max(bottom, top + 60), left: 30, right: map.width - 76, width: map.width, height: map.height };
+  }
+
+  function fitArea([west, south, east, north]) {
+    if (!app.state.map) return;
+    // Espera a que el panel termine de cambiar de alto.
+    window.setTimeout(() => {
+      if (state.view !== 'area' && state.view !== 'zone') return;
+      const { top, bottom, left, right, width, height } = freeBox();
+      app.state.map.fitBounds([[west, south], [east, north]], {
+        padding: { top, bottom: height - bottom, left, right: width - right },
+        maxZoom: 17,
+        duration: reduceMotion ? 0 : 450
+      });
+    }, reduceMotion ? 120 : 400);
+  }
+
+  // El recuadro sigue al mapa. Las puntas lo estiran y el centro lo mueve entero.
+  function syncFrame() {
+    state.handles.forEach((handle) => handle.marker.remove());
+    state.handles = [];
+    if (!app.state.map) return;
+    if (!syncFrame.ready) {
+      syncFrame.ready = true;
+      app.state.map.getCanvasContainer().append($('zoneFrame')); // debajo de los agarres
+      app.state.map.on('move', drawFrame);
+      app.state.map.on('resize', drawFrame);
+    }
+    if (state.view === 'area' && state.area) {
+      state.handles = [[0, 1], [0, 3], [2, 1], [2, 3], null].map(createHandle);
+    }
+    drawFrame();
+  }
+
+  function drawFrame() {
+    const bbox = state.view === 'area' ? state.area : (state.view === 'zone' && state.zone.bbox);
+    $('zoneFrame').hidden = !bbox;
     if (!bbox) return;
-    const frame = frameBox();
-    const [west, south, east, north] = bbox;
-    app.state.map.fitBounds([[west, south], [east, north]], {
-      padding: { top: frame.top, bottom: frame.height - frame.bottom, left: frame.left, right: frame.width - frame.right },
-      duration: reduceMotion ? 0 : 450
+    const start = app.state.map.project([bbox[0], bbox[3]]);
+    const end = app.state.map.project([bbox[2], bbox[1]]);
+    Object.assign($('zoneFrame').style, {
+      left: `${start.x}px`, top: `${start.y}px`, width: `${end.x - start.x}px`, height: `${end.y - start.y}px`
     });
   }
 
-  // El recuadro ocupa el mapa que queda libre entre el encabezado y el panel.
-  function layoutFrame() {
-    if (state.view !== 'area') return;
-    const top = app.dom.topbar.querySelector('.topbar__row').getBoundingClientRect().bottom + 14;
-    const bottom = app.dom.sheet.getBoundingClientRect().top - 14;
-    $('zoneFrame').style.top = `${top}px`;
-    $('zoneFrame').style.height = `${Math.max(bottom - top, 60)}px`;
+  // corner son las posiciones de longitud y latitud dentro del bbox; null es el centro.
+  function createHandle(corner) {
+    const node = app.element('div', corner ? 'handle' : 'handle handle--move');
+    if (!corner) node.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
+    const marker = new maplibregl.Marker({ element: node, draggable: true }).setLngLat(handlePosition(corner)).addTo(app.state.map);
+    node.setAttribute('aria-label', corner ? 'Punta de la zona. Arrastrala para agrandar o achicar.' : 'Centro de la zona. Arrastralo para moverla.');
+    marker.on('drag', () => {
+      const { lng, lat } = marker.getLngLat();
+      if (corner) stretchArea(corner, [lng, lat]);
+      else moveArea([lng, lat]);
+      state.handles.forEach((handle) => handle.marker.setLngLat(handlePosition(handle.corner)));
+      drawFrame();
+    });
+    return { marker, corner };
   }
 
-  function frameBox() {
-    const frame = $('zoneFrame').getBoundingClientRect();
-    const map = $('map').getBoundingClientRect();
-    return {
-      left: frame.left - map.left, right: frame.right - map.left,
-      top: frame.top - map.top, bottom: frame.bottom - map.top,
-      width: map.width, height: map.height
-    };
+  function handlePosition(corner) {
+    const [west, south, east, north] = state.area;
+    return corner ? [state.area[corner[0]], state.area[corner[1]]] : [(west + east) / 2, (south + north) / 2];
+  }
+
+  function stretchArea([x, y], [lon, lat]) {
+    const [west, south, east, north] = state.area;
+    state.area[x] = x === 0 ? Math.min(lon, east - MIN_AREA) : Math.max(lon, west + MIN_AREA);
+    state.area[y] = y === 1 ? Math.min(lat, north - MIN_AREA) : Math.max(lat, south + MIN_AREA);
+  }
+
+  function moveArea([lon, lat]) {
+    const [centerLon, centerLat] = handlePosition(null);
+    state.area = state.area.map((value, index) => value + (index % 2 ? lat - centerLat : lon - centerLon));
   }
 
   function confirmArea() {
-    app.state.map.stop();
-    const { left, right, top, bottom } = frameBox();
-    const [west, south] = roundCoords(app.state.map.unproject([left, bottom]));
-    const [east, north] = roundCoords(app.state.map.unproject([right, top]));
-    const bbox = [west, south, east, north];
+    const bbox = state.area.map((value) => Number(value.toFixed(7)));
     if (state.zone) {
+      const previous = state.zone.bbox;
       const selected = checkedZoneBars();
+      if (bbox.join() === previous.join()) {
+        showZone();
+        return;
+      }
       state.zone.bbox = bbox;
       state.zone.moved = true;
-      renderZoneBars(selected);
-      showView('zone');
+      // Al agrandar, los bares sin zona que entran quedan marcados.
+      const added = freeBarIds(bbox).filter((id) => !inside(previous, app.state.barById.get(id).geometry.coordinates));
+      renderZoneBars([...new Set([...selected, ...added])]);
+      showZone();
       return;
     }
-    // Una zona nueva arranca con los bares del área que no tienen zona.
-    const free = app.state.bars.filter(({ geometry, properties }) => (
-      inside(bbox, geometry.coordinates) && !app.state.zoneById.has(properties.zona)
-    ));
-    fillZone(null, bbox, {}, free.map(({ properties }) => properties.id));
+    fillZone(null, bbox, {}, freeBarIds(bbox));
     $('z-nombre').focus({ preventScroll: true });
+  }
+
+  function freeBarIds(bbox) {
+    return app.state.bars
+      .filter(({ geometry, properties }) => inside(bbox, geometry.coordinates) && !app.state.zoneById.has(properties.zona))
+      .map(({ properties }) => properties.id);
   }
 
   async function saveZone(event) {
