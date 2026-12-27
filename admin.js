@@ -22,6 +22,7 @@
     editing: null, // { id: string|null, coords: [lon, lat], original: valores del formulario }
     pin: null,
     busy: false,
+    activation: '', // código del enlace para elegir la clave
     toastTimer: 0
   };
 
@@ -67,7 +68,9 @@
     app.onReady.push(() => {
       renderZoneOptions();
       syncRole();
-      if (window.location.hash === '#flavia' && !servicio.esEditora()) openLogin();
+      const code = /^#activar=(\w+)$/.exec(window.location.hash);
+      if (code) state.activation = code[1];
+      if (code || (window.location.hash === '#flavia' && !servicio.esEditora())) openLogin();
     });
   }
 
@@ -91,11 +94,20 @@
   }
 
   function openLogin() {
+    const activating = Boolean(state.activation);
+    $('loginText').hidden = !activating;
+    $('loginKey').type = activating ? 'text' : 'password';
+    $('loginKey').autocomplete = activating ? 'new-password' : 'current-password';
+    $('loginSubmit').textContent = loginLabel();
     $('loginError').hidden = true;
     $('loginModal').hidden = false;
     $('app').inert = true;
     $('loginKey').focus();
     document.addEventListener('keydown', closeLoginOnEscape);
+  }
+
+  function loginLabel() {
+    return state.activation ? 'Guardar mi clave' : 'Entrar';
   }
 
   function closeLogin() {
@@ -118,10 +130,20 @@
       showError($('loginError'), new DatosError('Escribí tu clave.'));
       return;
     }
+    if (state.activation && (key.length < 10 || new TextEncoder().encode(key).length > 72)) {
+      showError($('loginError'), new DatosError(key.length < 10 ? 'Usá 10 caracteres o más.' : 'Es muy larga. Probá con una más corta.'));
+      return;
+    }
     $('loginSubmit').disabled = true;
     $('loginSubmit').textContent = 'Entrando…';
     try {
-      await servicio.entrar(key);
+      if (state.activation) {
+        await servicio.activar(state.activation, key);
+        state.activation = '';
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } else {
+        await servicio.entrar(key);
+      }
       closeLogin();
       syncRole();
       toast('Ya podés editar. Tocá un bar o agregá uno nuevo.');
@@ -129,7 +151,7 @@
       showError($('loginError'), error);
     } finally {
       $('loginSubmit').disabled = false;
-      $('loginSubmit').textContent = 'Entrar';
+      $('loginSubmit').textContent = loginLabel();
     }
   }
 

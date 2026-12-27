@@ -4,8 +4,8 @@
   // Capa de datos: los bares base salen del repo y los cambios de Flavia, de Supabase.
   // La URL y la clave "publishable" son públicas por diseño: los permisos los pone supabase/esquema.sql.
   // Nunca poner acá una clave "secret" ni "service_role".
-  const SUPABASE_URL = '';
-  const SUPABASE_KEY = '';
+  const SUPABASE_URL = 'https://bsjczztjdziohfmtkyda.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_OA131qThb76xKG-TN8XMnQ_0g5BGFvB';
   const EDITOR_EMAIL = 'flavia@mapaliquido.example'; // usuario interno; Flavia solo escribe su clave
   const SESSION_KEY = 'mapa-liquido-sesion';
   const TIMEOUT = 10000;
@@ -103,6 +103,15 @@
           throw error;
         }
       },
+      async activar(codigo, clave) {
+        try {
+          await request('/rest/v1/rpc/activar_editora', { method: 'POST', body: { codigo, clave } });
+        } catch (error) {
+          if (error.status === 400) throw new DatosError('Este enlace venció o ya se usó. Pedí uno nuevo.', 400);
+          throw error;
+        }
+        await this.entrar(clave);
+      },
       async salir() {
         const token = session && session.access;
         setSession(null);
@@ -140,6 +149,7 @@
       borrarResena: async (id) => write((db) => { db.resenas = db.resenas.filter((item) => item.id !== id); }),
       esEditora: () => read().editora,
       entrar: async () => write((db) => { db.editora = true; }),
+      activar: async () => write((db) => { db.editora = true; }),
       salir: async () => write((db) => { db.editora = false; })
     };
   }
