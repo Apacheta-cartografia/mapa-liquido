@@ -85,6 +85,25 @@ drop policy if exists "editar bares" on public.bares;
 create policy "editar bares" on public.bares for all to authenticated
   using ((select public.es_editora())) with check ((select public.es_editora()));
 
+-- Cambios de Flavia sobre data/zonas.json: zonas editadas, nuevas o quitadas.
+create table if not exists public.zonas (
+  id text primary key check (char_length(id) between 1 and 200),
+  zona jsonb not null check (coalesce(zona ->> 'id' = id, false)),
+  quitada boolean not null default false,
+  creada timestamptz not null default now(),
+  actualizado timestamptz not null default now()
+);
+alter table public.zonas enable row level security;
+revoke all on public.zonas from anon, authenticated;
+grant select on public.zonas to anon, authenticated;
+grant insert, update, delete on public.zonas to authenticated;
+
+drop policy if exists "leer zonas" on public.zonas;
+create policy "leer zonas" on public.zonas for select to anon, authenticated using (true);
+drop policy if exists "editar zonas" on public.zonas;
+create policy "editar zonas" on public.zonas for all to authenticated
+  using ((select public.es_editora())) with check ((select public.es_editora()));
+
 -- Reseñas del público. Entran siempre como pendientes.
 create table if not exists public.resenas (
   id uuid primary key default gen_random_uuid(),

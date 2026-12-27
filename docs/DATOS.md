@@ -75,6 +75,8 @@ Estos criterios son de la v1. Si Flavia decide sumar restobares o bares de calle
 
 Cada zona tiene `id`, `nombre`, `detalle`, `localidad` y `bbox`. El `bbox` está en orden `[oeste, sur, este, norte]` y se usa para encuadrar el mapa. El array `zonas` define el orden de los chips.
 
+Flavia puede cambiar, sumar o quitar zonas desde el mapa. Sus cambios se guardan en la tabla `zonas` de Supabase y mandan sobre este archivo; las nuevas van al final. El `id` no cambia al renombrar, así los bares conservan su zona. `area_manual: true` indica que ella marcó el área, y el mapa encuadra esa área en lugar de los bares. Si una zona se quita, sus bares conservan el `zona` viejo y se muestran sin zona.
+
 ## Flujo de verificación
 
 Flavia verifica, corrige, agrega y quita bares desde el mapa ([EDICION.md](EDICION.md)). Cada bar que toca se guarda completo, con este mismo esquema, en la tabla `bares` de Supabase, y reemplaza al del archivo. Los quitados quedan marcados con `quitado`, así una extracción nueva no los vuelve a mostrar.

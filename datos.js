@@ -78,16 +78,19 @@
       return request(path, { ...options, token: session.access });
     }
 
-    const upsert = (row) => asEditor('/rest/v1/bares?on_conflict=id', {
+    const upsert = (table, rows) => asEditor(`/rest/v1/${table}?on_conflict=id`, {
       method: 'POST',
       prefer: 'resolution=merge-duplicates,return=minimal',
-      body: { ...row, actualizado: new Date().toISOString() }
+      body: rows.map((row) => ({ ...row, actualizado: new Date().toISOString() }))
     });
 
     return {
       cambios: () => request('/rest/v1/bares?select=id,feature,quitado'),
-      guardarBar: (feature) => upsert({ id: feature.properties.id, feature, quitado: false }),
-      quitarBar: (feature) => upsert({ id: feature.properties.id, feature, quitado: true }),
+      guardarBares: (features) => upsert('bares', features.map((feature) => ({ id: feature.properties.id, feature, quitado: false }))),
+      quitarBar: (feature) => upsert('bares', [{ id: feature.properties.id, feature, quitado: true }]),
+      cambiosZonas: () => request('/rest/v1/zonas?select=id,zona,quitada&order=creada.asc'),
+      guardarZona: (zona) => upsert('zonas', [{ id: zona.id, zona, quitada: false }]),
+      quitarZona: (zona) => upsert('zonas', [{ id: zona.id, zona, quitada: true }]),
       resenasDe: (barId) => request(`/rest/v1/resenas?select=id,nombre,texto,creada&aprobada=is.true&bar_id=eq.${encodeURIComponent(barId)}&order=creada.desc&limit=50`),
       enviarResena: (resena) => request('/rest/v1/resenas', { method: 'POST', prefer: 'return=minimal', body: resena }),
       pendientes: () => asEditor('/rest/v1/resenas?select=id,bar_id,nombre,texto,creada&aprobada=is.false&order=creada.asc'),
@@ -124,7 +127,7 @@
 
   function createDemo() {
     const KEY = 'mapa-liquido-prueba';
-    const read = () => readJson(localStorage, KEY) || { cambios: [], resenas: [], editora: false };
+    const read = () => ({ cambios: [], zonas: [], resenas: [], editora: false, ...readJson(localStorage, KEY) });
     const write = (change) => {
       const db = read();
       change(db);
@@ -134,12 +137,21 @@
       const id = feature.properties.id;
       db.cambios = [...db.cambios.filter((row) => row.id !== id), { id, feature, quitado }];
     });
+    const putZone = (zona, quitada) => write((db) => {
+      const row = { id: zona.id, zona, quitada };
+      const index = db.zonas.findIndex(({ id }) => id === zona.id);
+      if (index < 0) db.zonas.push(row);
+      else db.zonas[index] = row;
+    });
 
     return {
       prueba: true,
       cambios: async () => read().cambios,
-      guardarBar: async (feature) => putBar(feature, false),
+      guardarBares: async (features) => features.forEach((feature) => putBar(feature, false)),
       quitarBar: async (feature) => putBar(feature, true),
+      cambiosZonas: async () => read().zonas,
+      guardarZona: async (zona) => putZone(zona, false),
+      quitarZona: async (zona) => putZone(zona, true),
       resenasDe: async (barId) => read().resenas.filter((item) => item.aprobada && item.bar_id === barId).reverse(),
       enviarResena: async (resena) => write((db) => {
         db.resenas.push({ ...resena, id: String(Date.now()), aprobada: false, creada: new Date().toISOString() });
@@ -172,8 +184,18 @@
     return [...byId.values()];
   }
 
+  // Los bares de una zona quitada no se tocan: siguen en el mapa, sin zona.
+  function combinarZonas(base, cambios) {
+    const byId = new Map(base.map((zona) => [zona.id, zona]));
+    cambios.forEach(({ id, zona, quitada }) => {
+      if (quitada) byId.delete(id);
+      else byId.set(id, zona);
+    });
+    return [...byId.values()];
+  }
+
   const demo = new URLSearchParams(window.location.search).has('prueba');
   const servicio = demo ? createDemo() : (SUPABASE_URL && SUPABASE_KEY ? createSupabase() : null);
 
-  window.MapaLiquidoDatos = { servicio, combinar, DatosError };
+  window.MapaLiquidoDatos = { servicio, combinar, combinarZonas, DatosError };
 })();

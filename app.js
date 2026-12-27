@@ -81,6 +81,8 @@
     barFilter: null,  // filtro extra de la lista y el mapa
     editing: false,   // con el panel de edición abierto, el mapa no cambia de vista
     setBars,
+    setZones,
+    setActiveZone,
     refreshList,
     selectBar,
     showList,
@@ -133,8 +135,7 @@
       return;
     }
 
-    state.zones = zonesDoc.zonas;
-    state.zoneById = new Map(state.zones.map((zone) => [zone.id, zone]));
+    setZones(zonesDoc.zonas);
     const base = barsDoc.features.filter((feature) => (
       feature &&
       feature.geometry &&
@@ -159,16 +160,24 @@
   // Los bares del repo se ven enseguida; los cambios de Flavia se suman al llegar.
   // Si la base de datos no responde, el mapa sigue con los datos del repo.
   async function loadChanges(base) {
-    const { servicio, combinar } = window.MapaLiquidoDatos;
+    const { servicio, combinar, combinarZonas } = window.MapaLiquidoDatos;
     if (servicio) {
       try {
-        const changes = await servicio.cambios();
-        if (changes.length) setBars(combinar(base, changes));
+        const [changes, zoneChanges] = await Promise.all([servicio.cambios(), servicio.cambiosZonas()]);
+        if (zoneChanges.length) setZones(combinarZonas(state.zones, zoneChanges));
+        if (changes.length || zoneChanges.length) setBars(combinar(base, changes));
       } catch (error) {
         console.warn('No se pudieron leer los cambios de Flavia.', error);
       }
     }
     app.onReady.forEach((callback) => callback());
+  }
+
+  // Después de cambiar las zonas hay que llamar a setBars, que redibuja todo.
+  function setZones(zones) {
+    state.zones = zones;
+    state.zoneById = new Map(zones.map((zone) => [zone.id, zone]));
+    if (!state.zoneById.has(state.activeZone)) state.activeZone = CONFIG.allZone;
   }
 
   function setBars(features) {
@@ -1094,18 +1103,21 @@
     if (!state.mapReady || !state.map) return;
 
     let bounds;
+    let drawn = false;
     if (state.activeZone === CONFIG.allZone) {
       bounds = getBarsBounds(state.bars);
     } else {
       // Encuadra los bares, no toda la zona: así se ven los pins separados y no un solo globo.
+      // Si Flavia marcó el área a mano, manda esa área.
       const zoneBars = state.bars.filter((feature) => feature.properties.zona === state.activeZone);
-      bounds = zoneBars.length ? getBarsBounds(zoneBars) : getZoneBounds(state.activeZone);
+      drawn = Boolean(state.zoneById.get(state.activeZone).area_manual);
+      bounds = zoneBars.length && !drawn ? getBarsBounds(zoneBars) : getZoneBounds(state.activeZone);
     }
     if (!bounds) return;
 
     state.map.fitBounds(bounds, {
       padding: getMapPadding(),
-      maxZoom: state.activeZone === CONFIG.allZone ? 12 : 15.5,
+      maxZoom: state.activeZone === CONFIG.allZone ? 12 : (drawn ? 17 : 15.5),
       duration: state.reduceMotion ? 0 : duration,
       essential: true
     });

@@ -26,13 +26,13 @@
   <link rel="preconnect" href="https://unpkg.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="styles.css?v=5">
-  <link rel="stylesheet" href="admin.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="admin.css?v=6">
   <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous" defer></script>
-  <script src="datos.js?v=5" defer></script>
-  <script src="app.js?v=5" defer></script>
-  <script src="resenas.js?v=5" defer></script>
-  <script src="admin.js?v=5" defer></script>
+  <script src="datos.js?v=6" defer></script>
+  <script src="app.js?v=6" defer></script>
+  <script src="resenas.js?v=6" defer></script>
+  <script src="admin.js?v=6" defer></script>
 </head>
 <body>
   <div class="app" id="app">
@@ -74,6 +74,8 @@
       <svg viewBox="0 0 32 42"><path d="M16 41C16 41 30 25.5 30 15.5A14 14 0 1 0 2 15.5C2 25.5 16 41 16 41Z" fill="#c94586" stroke="#f7ecf4" stroke-width="2"/><circle cx="16" cy="15.5" r="5" fill="#f7ecf4"/></svg>
     </div>
 
+    <div class="zone-frame" id="zoneFrame" aria-hidden="true" hidden></div>
+
     <section class="sheet" id="sheet" aria-label="Bares del Gran Mendoza">
       <button class="sheet__handle" id="sheetToggle" type="button" aria-expanded="false" aria-controls="sheetContent" aria-label="Ampliar o reducir el panel de bares">
         <span class="sheet__grabber" aria-hidden="true"></span>
@@ -85,6 +87,7 @@
             <p class="notice" id="demoNotice" hidden><strong>Modo de prueba.</strong> Los cambios quedan solo en este dispositivo.</p>
             <button class="button button--primary" id="addBar" type="button">+ Agregar bar</button>
             <button class="button button--ghost" id="openPending" type="button">Reseñas</button>
+            <button class="button button--ghost" id="openZones" type="button">Zonas</button>
             <label class="check"><input id="onlyPending" type="checkbox"><span>Ver solo los que faltan verificar</span></label>
           </div>
           <header class="sheet-head">
@@ -203,11 +206,64 @@
           <h2 class="sheet-title" id="pendingTitle">Reseñas por aprobar</h2>
           <div id="pendingList" aria-live="polite"></div>
         </section>
+
+        <section class="view" id="zonesView" hidden aria-labelledby="zonesTitle">
+          <button class="back-link" id="zonesBack" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Volver</span>
+          </button>
+          <h2 class="sheet-title" id="zonesTitle">Zonas</h2>
+          <button class="button button--primary button--full zones-add" id="addZone" type="button">+ Nueva zona</button>
+          <ul class="bar-list" id="zoneList"></ul>
+        </section>
+
+        <section class="view" id="areaView" hidden>
+          <h2 class="place-title" id="areaTitle">¿Qué abarca la zona?</h2>
+          <p class="sheet-intro">Mové y acercá el mapa hasta que la zona quede dentro del recuadro.</p>
+          <div class="place-actions">
+            <button class="button button--primary" id="areaOk" type="button">Usar esta área</button>
+            <button class="button button--ghost button--wide" id="areaCancel" type="button">Cancelar</button>
+          </div>
+        </section>
+
+        <section class="view" id="zoneView" hidden>
+          <button class="back-link" id="zoneBack" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Cancelar</span>
+          </button>
+          <h2 class="sheet-title" id="zoneTitle">Editar zona</h2>
+          <form id="zoneForm" class="form" novalidate>
+            <div class="field">
+              <label for="z-nombre">Nombre</label>
+              <input id="z-nombre" name="nombre" type="text" maxlength="40" required>
+            </div>
+            <div class="field">
+              <label for="z-localidad">Localidad</label>
+              <input id="z-localidad" name="localidad" type="text" maxlength="80" placeholder="Por ejemplo, Guaymallén">
+            </div>
+            <div class="field">
+              <label for="z-detalle">Descripción corta</label>
+              <input id="z-detalle" name="detalle" type="text" maxlength="120" placeholder="Opcional. Por ejemplo, Avenida Emilio Civit">
+            </div>
+            <button class="button button--ghost button--full" id="moveArea" type="button">Cambiar el área en el mapa</button>
+            <fieldset class="field">
+              <legend>Bares de esta zona</legend>
+              <div id="zoneBars"></div>
+            </fieldset>
+            <div class="danger" id="removeZoneBox">
+              <button class="button button--ghost button--full" id="removeZone" type="button">Quitar la zona</button>
+              <p class="field__hint">Sus bares no se borran: siguen en el mapa, sin zona.</p>
+            </div>
+          </form>
+        </section>
       </div>
 
       <div class="save-bar" id="saveBar" hidden>
         <p class="form-error" id="formError" role="alert" hidden></p>
         <button class="button button--primary button--full" id="saveBarButton" type="submit" form="barForm">Guardar</button>
+      </div>
+
+      <div class="save-bar" id="saveZone" hidden>
+        <p class="form-error" id="zoneError" role="alert" hidden></p>
+        <button class="button button--primary button--full" id="saveZoneButton" type="submit" form="zoneForm">Guardar</button>
       </div>
 
       <p class="sheet__credit">
