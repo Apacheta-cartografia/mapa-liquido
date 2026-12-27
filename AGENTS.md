@@ -98,7 +98,7 @@ Si se actualizan datos desde OSM:
 ## Pruebas manuales mínimas antes de publicar
 
 1. Servir con `python -m http.server 8080` y abrir en una ventana mobile (360–390 px).
-2. Verificar que carguen el mapa, los chips, los 32 bares y los contadores.
+2. Verificar que carguen el mapa, los chips, los 33 bares y los contadores.
 3. Probar cada zona, incluida Emilio Civit vacía, y el botón "Ver todos los bares".
 4. Abrir un bar desde la lista y desde el mapa; comprobar foco, ficha, "Cómo llegar", "Ver en OSM" y "Volver".
 5. Probar el handle del panel (ampliar/reducir) en lista y en detalle.

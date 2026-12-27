@@ -11,7 +11,7 @@ Visor web mobile-first para recorrer los bares del Gran Mendoza. Nace de la cuen
 - Sitio estático, sin build ni dependencias locales. Usa Supabase para la edición de Flavia y las reseñas del público.
 - Mapa con [MapLibre GL JS](https://maplibre.org/) y un estilo oscuro propio.
 - Datos de bares en `data/bares.geojson`; metadatos de zonas en `data/zonas.json`.
-- 32 bares cargados: 18 en Arístides, 2 en Alameda, 0 en Emilio Civit, 7 en San Martín y 5 en Chacras.
+- 33 bares cargados: 19 en Arístides, 2 en Alameda, 0 en Emilio Civit, 7 en San Martín y 5 en Chacras.
 - Filtro por zona, búsqueda visual en el mapa, lista de bares y ficha de cada lugar.
 - Fichas con dirección, horario, contacto y sitio cuando OpenStreetMap los tiene; el resto queda visiblemente sin completar.
 - Cada bar muestra si está **pendiente de verificación** o **verificado**. Todos empiezan pendientes.

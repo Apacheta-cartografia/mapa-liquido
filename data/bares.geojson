@@ -655,6 +655,42 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          -68.8538715,
+          -32.8923671
+        ]
+      },
+      "properties": {
+        "id": "osm-node-14521769637",
+        "nombre": "Bar Latina",
+        "categoria": "bar",
+        "categoria_label": "Bar",
+        "zona": "aristides",
+        "localidad": "Ciudad de Mendoza",
+        "direccion": "Arístides Villanueva",
+        "calle": "Arístides Villanueva",
+        "altura": null,
+        "horarios": null,
+        "web": null,
+        "telefono": null,
+        "instagram": null,
+        "facebook": null,
+        "descripcion": null,
+        "osm_tipo": "node",
+        "osm_id": 14521769637,
+        "osm_url": "https://www.openstreetmap.org/node/14521769637",
+        "fuente": "OpenStreetMap",
+        "estado": "pendiente",
+        "verificado_por": null,
+        "verificado_en": null,
+        "notas": "",
+        "actualizado": "2026-12-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           -68.8368542,
           -32.8801369
         ]
