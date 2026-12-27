@@ -5,7 +5,7 @@
 1. En el mapa, tocar la **i** y después **Soy Flavia**. También sirve entrar directo con `https://apacheta-cartografia.github.io/mapa-liquido/#flavia`.
 2. Escribir la clave. El dispositivo la recuerda hasta tocar **Salir de la edición**.
 3. Tocar un bar y **Editar este bar**, o **+ Agregar bar**.
-4. En **Zonas** se crean zonas nuevas y se cambia el nombre, el área, los bares o la descripción de las que hay. Quitar una zona no borra sus bares: siguen en el mapa, sin zona.
+4. En **Zonas** se crean zonas nuevas y se cambia el nombre, el área, los bares o la descripción de las que hay. **Agrandar, achicar o mover la zona** muestra un recuadro: las puntas lo estiran y el centro lo mueve. Quitar una zona no borra sus bares: siguen en el mapa, sin zona.
 5. En **Reseñas** aparecen las del público para aprobar o borrar. Ninguna se publica sola.
 
 Los cambios se ven en el mapa apenas se guardan.

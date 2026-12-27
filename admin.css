@@ -99,6 +99,13 @@ fieldset.field { margin: 0; padding: 0; border: 0; }
 .form--light .field input { border-color: rgba(36, 17, 47, 0.3); background: #fff; color: var(--ink-light); }
 .button--wide { grid-column: 1 / -1; }
 .zones-add { margin: 16px 0 6px; }
-.zone-frame { position: fixed; left: 50%; z-index: 25; width: min(calc(100% - 36px), 580px); border: 2px solid var(--pink-300); border-radius: 18px; box-shadow: 0 0 0 200vmax rgba(10, 4, 16, 0.5); transform: translateX(-50%); pointer-events: none; }
+.zone-frame { position: absolute; z-index: 1; border: 2px solid var(--pink-300); background: rgba(231, 166, 200, 0.1); pointer-events: none; }
+.handle { z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; cursor: grab; }
+.handle::before { content: ""; width: 20px; height: 20px; border: 3px solid var(--pink-500); border-radius: 50%; background: var(--cream); }
+.handle--move::before { display: none; }
+.handle--move svg { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--pink-500); fill: none; stroke: var(--cream); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .danger .field__hint { margin-top: 10px; text-align: center; }
 .check small { display: block; color: var(--muted); font-size: 11.5px; }
+/* Con las zonas ocultas, ese lugar del encabezado es mapa y se puede tocar. */
+.is-editing .topbar__inner { pointer-events: none; }
+.is-editing .topbar__row { pointer-events: auto; }

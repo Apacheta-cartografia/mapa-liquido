@@ -26,13 +26,13 @@
   <link rel="preconnect" href="https://unpkg.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="styles.css?v=6">
-  <link rel="stylesheet" href="admin.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="admin.css?v=7">
   <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous" defer></script>
-  <script src="datos.js?v=6" defer></script>
-  <script src="app.js?v=6" defer></script>
-  <script src="resenas.js?v=6" defer></script>
-  <script src="admin.js?v=6" defer></script>
+  <script src="datos.js?v=7" defer></script>
+  <script src="app.js?v=7" defer></script>
+  <script src="resenas.js?v=7" defer></script>
+  <script src="admin.js?v=7" defer></script>
 </head>
 <body>
   <div class="app" id="app">
@@ -218,7 +218,7 @@
 
         <section class="view" id="areaView" hidden>
           <h2 class="place-title" id="areaTitle">¿Qué abarca la zona?</h2>
-          <p class="sheet-intro">Mové y acercá el mapa hasta que la zona quede dentro del recuadro.</p>
+          <p class="sheet-intro">Arrastrá las puntas para agrandar o achicar la zona. Con el botón del medio la movés entera.</p>
           <div class="place-actions">
             <button class="button button--primary" id="areaOk" type="button">Usar esta área</button>
             <button class="button button--ghost button--wide" id="areaCancel" type="button">Cancelar</button>
@@ -243,7 +243,7 @@
               <label for="z-detalle">Descripción corta</label>
               <input id="z-detalle" name="detalle" type="text" maxlength="120" placeholder="Opcional. Por ejemplo, Avenida Emilio Civit">
             </div>
-            <button class="button button--ghost button--full" id="moveArea" type="button">Cambiar el área en el mapa</button>
+            <button class="button button--ghost button--full" id="moveArea" type="button">Agrandar, achicar o mover la zona</button>
             <fieldset class="field">
               <legend>Bares de esta zona</legend>
               <div id="zoneBars"></div>
