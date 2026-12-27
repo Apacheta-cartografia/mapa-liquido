@@ -1,13 +1,13 @@
 # Datos de bares
 
-Última extracción: **16 de diciembre de 2026**.
+Última extracción: **16 de diciembre de 2026**. Revisión de las cinco zonas con la API de OSM: **27 de diciembre de 2026** (se sumó *Bar Latina*, en Arístides; Emilio Civit sigue sin `bar`/`pub`/`biergarten` y los bares cargados no tienen datos nuevos para completar).
 
 ## Resumen
 
 - **Fuente:** OpenStreetMap, vía Overpass API y API de OSM para las trazas de las avenidas.
 - **Universo consultado:** `nwr["amenity"~"^(bar|pub|biergarten)$"]` en el área aproximada del Gran Mendoza `(-33.03, -68.92, -32.86, -68.80)`. Devolvió 76 elementos; 67 tenían nombre.
-- **Bares seleccionados:** 32, todos con nombre.
-- **Distribución:** Arístides 18, Alameda 2, Emilio Civit 0, San Martín 7, Chacras 5.
+- **Bares seleccionados:** 33, todos con nombre.
+- **Distribución:** Arístides 19, Alameda 2, Emilio Civit 0, San Martín 7, Chacras 5.
 - **Licencia de los datos:** OpenStreetMap se distribuye bajo [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/). Cualquier base derivada debe mantener la atribución a OpenStreetMap y sus colaboradores.
 - **Estado:** todos los registros están pendientes de verificación de Flavia.
 
