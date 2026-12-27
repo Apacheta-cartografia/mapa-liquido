@@ -63,6 +63,7 @@ Detalle completo en `docs/DATOS.md`.
 
 - Al iniciar: carga `data/zonas.json`, `data/bares.geojson` y `map-style.json`; si los datos fallan se muestra un estado de error en el panel.
 - Chips: filtran por `zona`; al cambiar se vuelve a la lista y se encuadra la zona.
+- Filtros de estilo y precio: salen de lo que Flavia ya clasificó; sin bares clasificados no se muestran. Entre estilos (o entre precios) suman; estilo y precio juntos restringen.
 - Mapa: source GeoJSON con clustering. Los bares muestran un círculo magenta; los grupos, un círculo lavanda con cantidad. Se usa `promoteId: "id"` y `feature-state` para el bar seleccionado.
 - Panel inferior: lista de bares o ficha de detalle. El handle amplía/reduce el panel. Al seleccionar un bar se cambia a la vista de detalle y el mapa hace foco en el punto.
 - Modal "Acerca de": panel claro, créditos, licencia de datos y enlace a Instagram. Se cierra con botón, fondo, Escape o trampa de foco.

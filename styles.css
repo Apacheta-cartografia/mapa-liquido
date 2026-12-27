@@ -492,6 +492,40 @@ a {
   line-height: 1.55;
 }
 
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: 14px -20px 0;
+  padding: 3px 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filter {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lilac-200);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter.is-active {
+  border-color: transparent;
+  background: var(--lilac-100);
+  color: var(--ink-light);
+}
+
 .results-meta {
   margin: 16px 0 0;
   padding-top: 11px;
