@@ -9,16 +9,16 @@
 
 Los cambios se ven en el mapa apenas se guardan.
 
-## Puesta en marcha (una sola vez)
+## Puesta en marcha
 
 1. Crear un proyecto en [Supabase](https://supabase.com/dashboard), en el plan gratuito.
-2. En **Authentication → Users → Add user → Create new user**, cargar el usuario `flavia@mapaliquido.example` con la clave de Flavia y **Auto Confirm User** marcado. Ese correo es interno y no recibe mensajes. La clave tiene que ser larga (12 caracteres o más) y no se escribe en el repo ni en chats del proyecto.
-3. En **SQL Editor**, correr `supabase/esquema.sql`. El resultado final tiene que ser `1`.
-4. En `datos.js`, completar `SUPABASE_URL` y `SUPABASE_KEY` con la URL del proyecto y la clave *publishable*.
+2. En **SQL Editor**, correr `supabase/esquema.sql`.
+3. En `datos.js`, completar `SUPABASE_URL` y `SUPABASE_KEY` con la URL del proyecto y la clave *publishable*.
+4. En **SQL Editor**, correr `supabase/enlace-flavia.sql`. Devuelve un enlace de un solo uso que vence a los 14 días. Flavia lo abre, elige su clave y ya queda adentro.
 
-Mientras esos dos valores estén vacíos, el sitio funciona como antes: sin ingreso ni reseñas.
+Si Flavia se olvida la clave, se repite el paso 4. Su clave no la ve nadie: Supabase guarda solo un hash.
 
-Para cambiar la clave de Flavia hay que editar ese usuario en Supabase, también desde **Authentication → Users**.
+El usuario interno es `flavia@mapaliquido.example`, un correo que no existe ni recibe mensajes.
 
 ## Permisos
 

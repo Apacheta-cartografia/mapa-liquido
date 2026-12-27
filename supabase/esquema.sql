@@ -1,6 +1,6 @@
 -- Mapa Líquido: base de datos para la edición de Flavia y las reseñas del público.
--- Se corre una sola vez, con el usuario de Flavia ya creado en Authentication > Users.
--- Se puede volver a correr sin perder datos.
+-- Se corre una sola vez en el SQL Editor y se puede volver a correr sin perder datos.
+-- Después, supabase/enlace-flavia.sql genera el enlace con el que ella elige su clave.
 
 -- Quién puede editar. Nadie accede a esta tabla desde el sitio.
 create table if not exists public.editoras (
@@ -9,15 +9,63 @@ create table if not exists public.editoras (
 alter table public.editoras enable row level security;
 revoke all on public.editoras from anon, authenticated;
 
-insert into public.editoras (user_id)
-select id from auth.users where email = 'flavia@mapaliquido.example'
-on conflict do nothing;
-
 create or replace function public.es_editora() returns boolean
 language sql stable security definer set search_path = ''
 as $$ select exists (select 1 from public.editoras where user_id = (select auth.uid())) $$;
 revoke all on function public.es_editora() from public;
 grant execute on function public.es_editora() to anon, authenticated;
+
+-- Enlaces de un solo uso para que Flavia elija su clave. Solo se guarda el hash del código.
+create table if not exists public.activaciones (
+  codigo_hash text primary key,
+  vence timestamptz not null
+);
+alter table public.activaciones enable row level security;
+revoke all on public.activaciones from anon, authenticated;
+
+-- Con un código válido, crea la usuaria de Flavia o le cambia la clave, y cierra sus otras sesiones.
+create or replace function public.activar_editora(codigo text, clave text) returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  correo constant text := 'flavia@mapaliquido.example';
+  usuaria uuid;
+begin
+  if clave is null or char_length(clave) < 10 or octet_length(clave) > 72 then
+    raise exception 'La clave tiene que tener entre 10 y 72 caracteres' using errcode = 'P0001', hint = 'clave';
+  end if;
+
+  delete from public.activaciones
+   where codigo_hash = encode(extensions.digest(codigo, 'sha256'), 'hex') and vence > now();
+  if not found then
+    raise exception 'El enlace venció o ya se usó' using errcode = 'P0001', hint = 'enlace';
+  end if;
+
+  select id into usuaria from auth.users where email = correo;
+  if usuaria is null then
+    usuaria := gen_random_uuid();
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change, email_change_token_new)
+    values ('00000000-0000-0000-0000-000000000000', usuaria, 'authenticated', 'authenticated', correo,
+      extensions.crypt(clave, extensions.gen_salt('bf', 10)), now(),
+      '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '');
+    insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (usuaria::text, usuaria,
+      jsonb_build_object('sub', usuaria::text, 'email', correo, 'email_verified', true),
+      'email', now(), now(), now());
+  else
+    update auth.users
+       set encrypted_password = extensions.crypt(clave, extensions.gen_salt('bf', 10)),
+           email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now()
+     where id = usuaria;
+    delete from auth.sessions where user_id = usuaria;
+  end if;
+
+  insert into public.editoras (user_id) values (usuaria) on conflict do nothing;
+end $$;
+revoke all on function public.activar_editora(text, text) from public;
+grant execute on function public.activar_editora(text, text) to anon, authenticated;
 
 -- Cambios de Flavia sobre data/bares.geojson: bares editados, nuevos o quitados.
 create table if not exists public.bares (
@@ -79,6 +127,3 @@ revoke all on function public.limitar_resenas() from public;
 drop trigger if exists limitar_resenas on public.resenas;
 create trigger limitar_resenas before insert on public.resenas
   for each row execute function public.limitar_resenas();
-
--- Tiene que dar 1. Si da 0, falta crear el usuario de Flavia y volver a correr esto.
-select count(*) as editoras from public.editoras;
