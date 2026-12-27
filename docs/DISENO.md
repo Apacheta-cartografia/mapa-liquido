@@ -87,6 +87,11 @@ El wordmark actual es **tipográfico provisorio**: no se recibió el logo vector
 - Acciones: "Cómo llegar" (Google Maps) y "Ver en OSM".
 - Nota de actualización al pie.
 
+### Filtros
+
+- Fila horizontal de píldoras debajo del título de la lista, con los estilos y precios en uso.
+- El contador avisa cuántos bares quedan afuera por no estar clasificados.
+
 ### Edición de Flavia y reseñas
 
 - Las herramientas aparecen en el mismo panel inferior al entrar; el público no las ve.

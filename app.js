@@ -45,6 +45,7 @@
     listEyebrow: document.getElementById('listEyebrow'),
     listTitle: document.getElementById('listTitle'),
     listIntro: document.getElementById('listIntro'),
+    filters: document.getElementById('filters'),
     resultsMeta: document.getElementById('resultsMeta'),
     barList: document.getElementById('barList'),
     zoomIn: document.getElementById('zoomIn'),
@@ -60,6 +61,8 @@
     bars: [],
     barById: new Map(),
     activeZone: CONFIG.allZone,
+    styles: new Set(),
+    prices: new Set(),
     selectedId: null,
     listScrollTop: 0,
     map: null,
@@ -172,6 +175,7 @@
     state.bars = features;
     state.barById = new Map(features.map((feature) => [feature.properties.id, feature]));
     renderZoneChips();
+    renderFilters();
     updateLayoutVars();
     refreshList();
 
@@ -207,6 +211,11 @@
       const target = event.target instanceof Element ? event.target.closest('.bar-card') : null;
       if (!target) return;
       selectBar(target.dataset.barId);
+    });
+
+    dom.filters.addEventListener('click', (event) => {
+      const chip = event.target instanceof Element ? event.target.closest('.filter') : null;
+      if (chip) toggleFilter(chip);
     });
 
     dom.sheetToggle.addEventListener('click', toggleSheet);
@@ -346,8 +355,72 @@
   function getFilteredBars() {
     return state.bars.filter((feature) => (
       (state.activeZone === CONFIG.allZone || feature.properties.zona === state.activeZone) &&
-      (!app.barFilter || app.barFilter(feature.properties))
+      (!app.barFilter || app.barFilter(feature.properties)) &&
+      (!state.styles.size || (feature.properties.estilos || []).some((style) => state.styles.has(style))) &&
+      (!state.prices.size || state.prices.has(feature.properties.precio))
     ));
+  }
+
+  /* ---------- Filtros por estilo y precio ---------- */
+
+  // Solo se ofrecen los estilos y precios que Flavia ya usó. Sin ninguno, no hay filtros.
+  function renderFilters() {
+    const props = state.bars.map((feature) => feature.properties);
+    const styles = [...new Set(props.flatMap((bar) => bar.estilos || []))].sort((a, b) => a.localeCompare(b, 'es'));
+    const prices = [1, 2, 3].filter((price) => props.some((bar) => bar.precio === price));
+
+    keepOnly(state.styles, styles);
+    keepOnly(state.prices, prices);
+
+    dom.filters.replaceChildren(
+      ...styles.map((style) => createFilter('style', style, style)),
+      ...prices.map((price) => createFilter('price', price, `${'$'.repeat(price)} ${PRICES[price]}`))
+    );
+    dom.filters.hidden = !dom.filters.children.length;
+    syncFilters();
+  }
+
+  function keepOnly(selected, available) {
+    selected.forEach((value) => {
+      if (!available.includes(value)) selected.delete(value);
+    });
+  }
+
+  function createFilter(kind, value, label) {
+    const chip = element('button', 'filter', label);
+    chip.type = 'button';
+    chip.dataset.kind = kind;
+    chip.dataset.value = value;
+    return chip;
+  }
+
+  function toggleFilter(chip) {
+    const selected = chip.dataset.kind === 'price' ? state.prices : state.styles;
+    const value = chip.dataset.kind === 'price' ? Number(chip.dataset.value) : chip.dataset.value;
+    if (!selected.delete(value)) selected.add(value);
+    syncFilters();
+    refreshList();
+  }
+
+  function clearFilters() {
+    state.styles.clear();
+    state.prices.clear();
+    syncFilters();
+    refreshList();
+  }
+
+  function hasFilters() {
+    return state.styles.size > 0 || state.prices.size > 0;
+  }
+
+  function syncFilters() {
+    dom.filters.querySelectorAll('.filter').forEach((chip) => {
+      const active = chip.dataset.kind === 'price'
+        ? state.prices.has(Number(chip.dataset.value))
+        : state.styles.has(chip.dataset.value);
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
   }
 
   /* ---------- List ---------- */
@@ -371,14 +444,20 @@
     }
 
     dom.resultsMeta.hidden = total === 0;
-    dom.resultsMeta.textContent = total === 0 ? '' : `${total} ${total === 1 ? 'bar' : 'bares'}`;
+    const count = `${total} ${total === 1 ? 'bar' : 'bares'}`;
+    // Con filtros se avisa cuántos quedan afuera por no estar clasificados todavía.
+    const unsorted = hasFilters() ? state.bars.filter(({ properties }) => (
+      (state.activeZone === CONFIG.allZone || properties.zona === state.activeZone) &&
+      ((state.styles.size && !(properties.estilos || []).length) || (state.prices.size && !properties.precio))
+    )).length : 0;
+    dom.resultsMeta.textContent = total === 0 ? '' : count + (unsorted ? ` · ${unsorted} sin clasificar` : '');
     dom.sheet.classList.toggle('is-empty', total === 0 && state.activeZone !== CONFIG.allZone);
 
     const fragment = document.createDocumentFragment();
 
     if (total === 0) {
       const item = document.createElement('li');
-      item.append(createEmptyState(zone));
+      item.append(hasFilters() ? createNoMatches() : createEmptyState(zone));
       fragment.append(item);
     } else {
       for (const feature of filtered) {
@@ -431,6 +510,19 @@
     button.append(text, arrow);
     item.append(button);
     return item;
+  }
+
+  function createNoMatches() {
+    const wrapper = element('div', 'empty');
+    const button = element('button', 'button button--ghost', 'Quitar filtros');
+    button.type = 'button';
+    button.addEventListener('click', clearFilters);
+    wrapper.append(
+      element('h3', '', 'Ningún bar coincide'),
+      element('p', '', 'Todavía no hay bares clasificados así en esta zona.'),
+      button
+    );
+    return wrapper;
   }
 
   function createEmptyState(zone) {
