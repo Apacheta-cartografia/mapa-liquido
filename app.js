@@ -318,6 +318,16 @@
       const active = chip.dataset.zone === state.activeZone;
       chip.classList.toggle('is-active', active);
       chip.setAttribute('aria-pressed', String(active));
+      if (active) revealChip(chip);
+    });
+  }
+
+  // Mueve solo la fila: scrollIntoView también puede mover la página.
+  function revealChip(chip) {
+    const row = dom.zoneChips;
+    row.scrollTo({
+      left: chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2,
+      behavior: state.reduceMotion ? 'auto' : 'smooth'
     });
   }
 
@@ -1087,7 +1097,9 @@
     if (state.activeZone === CONFIG.allZone) {
       bounds = getBarsBounds(state.bars);
     } else {
-      bounds = getZoneBounds(state.activeZone);
+      // Encuadra los bares, no toda la zona: así se ven los pins separados y no un solo globo.
+      const zoneBars = state.bars.filter((feature) => feature.properties.zona === state.activeZone);
+      bounds = zoneBars.length ? getBarsBounds(zoneBars) : getZoneBounds(state.activeZone);
     }
     if (!bounds) return;
 
