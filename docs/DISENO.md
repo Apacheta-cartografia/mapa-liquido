@@ -87,6 +87,14 @@ El wordmark actual es **tipográfico provisorio**: no se recibió el logo vector
 - Acciones: "Cómo llegar" (Google Maps) y "Ver en OSM".
 - Nota de actualización al pie.
 
+### Edición de Flavia y reseñas
+
+- Las herramientas aparecen en el mismo panel inferior al entrar; el público no las ve.
+- El pin en edición es claro con borde magenta y se arrastra. "Mover el pin" usa un pin fijo al centro y se mueve el mapa, más preciso con el dedo.
+- Estilo y precio son botones de opción; en la ficha son píldoras. El precio se muestra como $, $$ o $$$.
+- La reseña de Flavia va en serif; las del público, en sans y más abajo.
+- Los campos usan 16 px para que iOS no acerque la pantalla.
+
 ### Acerca de
 
 - Modal con fondo oscuro desenfocado y tarjeta clara.

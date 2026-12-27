@@ -753,6 +753,23 @@ a {
   white-space: nowrap;
 }
 
+.tags {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tags .pill {
+  margin-top: 0;
+}
+
+.pill--price {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--lilac-200);
+}
+
 .detail__address {
   margin: 11px 0 0;
   color: var(--lilac-200);
@@ -763,6 +780,29 @@ a {
 .detail__address.is-missing {
   color: var(--muted);
   font-style: italic;
+}
+
+.review {
+  margin: 18px 0 0;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--pink-500);
+}
+
+.review__text {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.review__by {
+  margin-top: 8px;
+  color: var(--pink-300);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .status {

@@ -46,7 +46,7 @@ Estos criterios son de la v1. Si Flavia decide sumar restobares o bares de calle
 | `nombre` | string | sí | Nombre visible del bar. |
 | `categoria` | string | sí | `bar`, `pub` o `biergarten`. |
 | `categoria_label` | string | sí | Versión legible de la categoría. |
-| `zona` | string | sí | Debe coincidir con un `id` de `data/zonas.json`. |
+| `zona` | string \| null | sí | Debe coincidir con un `id` de `data/zonas.json`, o `null` si el bar está en otra zona. |
 | `localidad` | string | sí | Ciudad o distrito para mostrar. |
 | `direccion` | string \| null | no | Calle y altura; si falta la altura, solo calle. |
 | `calle` | string \| null | no | `addr:street` de OSM. |
@@ -57,10 +57,14 @@ Estos criterios son de la v1. Si Flavia decide sumar restobares o bares de calle
 | `instagram` | string \| null | no | URL o cuenta; la app la normaliza. |
 | `facebook` | string \| null | no | URL o cuenta; la app la normaliza. |
 | `descripcion` | string \| null | no | `description` de OSM, si existe. |
+| `estilos` | string[] | no | Estilos elegidos por Flavia (Coctelería elegante, Coctelería de autor, Cervecería y los que ella sume). |
+| `precio` | integer \| null | no | 1 económico, 2 intermedio, 3 alto. |
+| `resena` | string \| null | no | Reseña de Flavia. |
+| `resena_en` | string \| null | no | Fecha `YYYY-MM-DD` de esa reseña. |
 | `osm_tipo` | string | sí (si viene de OSM) | `node` o `way`. |
 | `osm_id` | integer | sí (si viene de OSM) | ID del objeto en OSM. |
 | `osm_url` | string | sí (si viene de OSM) | Enlace al objeto en OpenStreetMap. |
-| `fuente` | string | sí | `OpenStreetMap` en la base actual. |
+| `fuente` | string | sí | `OpenStreetMap`, `OpenStreetMap y Flavia` si ella corrigió datos, o `Flavia` si lo cargó ella. |
 | `estado` | string | sí | `pendiente` o `verificado`. |
 | `verificado_por` | string \| null | no | Persona que verificó. |
 | `verificado_en` | string \| null | no | Fecha `YYYY-MM-DD` de verificación. |
@@ -69,27 +73,13 @@ Estos criterios son de la v1. Si Flavia decide sumar restobares o bares de calle
 
 ### `data/zonas.json`
 
-Cada zona tiene `id`, `nombre`, `detalle`, `localidad`, `bbox` y `cantidad`. El `bbox` está en orden `[oeste, sur, este, norte]` y se usa para encuadrar el mapa. El array `zonas` define el orden de los chips.
+Cada zona tiene `id`, `nombre`, `detalle`, `localidad` y `bbox`. El `bbox` está en orden `[oeste, sur, este, norte]` y se usa para encuadrar el mapa. El array `zonas` define el orden de los chips.
 
 ## Flujo de verificación
 
-La verificación se guarda en los datos, no en una base de usuarios. En v1 no hay login.
+Flavia verifica, corrige, agrega y quita bares desde el mapa ([EDICION.md](EDICION.md)). Cada bar que toca se guarda completo, con este mismo esquema, en la tabla `bares` de Supabase, y reemplaza al del archivo. Los quitados quedan marcados con `quitado`, así una extracción nueva no los vuelve a mostrar.
 
-Para verificar un bar:
-
-1. Abrir `data/bares.geojson` y localizar el `id`.
-2. Confirmar nombre, dirección, categoría y que el bar siga abierto.
-3. Cambiar `estado` a `verificado`.
-4. Completar `verificado_por` y `verificado_en`.
-5. Actualizar `actualizado` y, si hace falta, `notas`.
-6. Guardar y publicar. La app muestra el estado automáticamente.
-
-Para sumar un bar que no está en OSM:
-
-1. Confirmar que Flavia lo aportó o lo verificó.
-2. Asignarle un `id` estable y único (por ejemplo `manual-{slug}`).
-3. Dejar `osm_tipo`, `osm_id` y `osm_url` en `null` si no existe objeto OSM, y registrar la procedencia en `fuente` y `notas`.
-4. Usar el mismo esquema de propiedades. Si falta un dato, dejarlo en `null`; no inventarlo.
+Los bares que carga ella usan un `id` `manual-{nombre}-{código}`, con `osm_tipo`, `osm_id` y `osm_url` en `null`. Si falta un dato queda en `null`; no se inventa.
 
 Para actualizar desde OSM:
 

@@ -20,6 +20,7 @@
   };
 
   const FALLBACK_TITLE = 'Mapa Líquido · Bares del Gran Mendoza';
+  const PRICES = { 1: 'Económico', 2: 'Intermedio', 3: 'Alto' };
   const DAYS_ES = { Mo: 'Lun', Tu: 'Mar', We: 'Mié', Th: 'Jue', Fr: 'Vie', Sa: 'Sáb', Su: 'Dom' };
 
   const ICONS = {
@@ -68,11 +69,23 @@
     lastFocusedElement: null
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
+  // Puntos de contacto para resenas.js y admin.js, que trabajan sobre este mismo mapa.
+  const app = window.MapaLiquido = {
+    state,
+    dom,
+    onDetail: [],     // ({ feature, top, end }) al dibujar una ficha
+    onReady: [],      // () cuando los bares ya están cargados
+    barFilter: null,  // filtro extra de la lista y el mapa
+    editing: false,   // con el panel de edición abierto, el mapa no cambia de vista
+    setBars,
+    refreshList,
+    selectBar,
+    showList,
+    getSheetOffset,
+    element,
+    createReview,
+    formatDate
+  };
 
   function init() {
     bindUi();
@@ -119,7 +132,7 @@
 
     state.zones = zonesDoc.zonas;
     state.zoneById = new Map(state.zones.map((zone) => [zone.id, zone]));
-    state.bars = barsDoc.features.filter((feature) => (
+    const base = barsDoc.features.filter((feature) => (
       feature &&
       feature.geometry &&
       feature.geometry.type === 'Point' &&
@@ -127,10 +140,8 @@
       feature.properties &&
       feature.properties.id
     ));
-    state.barById = new Map(state.bars.map((feature) => [feature.properties.id, feature]));
-
-    renderZoneChips();
-    updateList();
+    setBars(base);
+    loadChanges(base);
 
     try {
       state.mapStyle = await fetchJson(CONFIG.paths.style);
@@ -140,6 +151,39 @@
     }
 
     initMap();
+  }
+
+  // Los bares del repo se ven enseguida; los cambios de Flavia se suman al llegar.
+  // Si la base de datos no responde, el mapa sigue con los datos del repo.
+  async function loadChanges(base) {
+    const { servicio, combinar } = window.MapaLiquidoDatos;
+    if (servicio) {
+      try {
+        const changes = await servicio.cambios();
+        if (changes.length) setBars(combinar(base, changes));
+      } catch (error) {
+        console.warn('No se pudieron leer los cambios de Flavia.', error);
+      }
+    }
+    app.onReady.forEach((callback) => callback());
+  }
+
+  function setBars(features) {
+    state.bars = features;
+    state.barById = new Map(features.map((feature) => [feature.properties.id, feature]));
+    renderZoneChips();
+    updateLayoutVars();
+    refreshList();
+
+    if (!state.selectedId) return;
+    const selected = state.barById.get(state.selectedId);
+    if (selected) renderDetail(selected);
+    else closeDetail();
+  }
+
+  function refreshList() {
+    updateList();
+    updateMapData();
   }
 
   async function fetchJson(path) {
@@ -228,7 +272,7 @@
       return;
     }
 
-    if (event.key === 'Escape' && state.selectedId) {
+    if (event.key === 'Escape' && state.selectedId && !app.editing) {
       closeDetail();
     }
   }
@@ -300,8 +344,10 @@
   }
 
   function getFilteredBars() {
-    if (state.activeZone === CONFIG.allZone) return state.bars;
-    return state.bars.filter((feature) => feature.properties.zona === state.activeZone);
+    return state.bars.filter((feature) => (
+      (state.activeZone === CONFIG.allZone || feature.properties.zona === state.activeZone) &&
+      (!app.barFilter || app.barFilter(feature.properties))
+    ));
   }
 
   /* ---------- List ---------- */
@@ -314,7 +360,10 @@
     if (state.activeZone === CONFIG.allZone) {
       dom.listEyebrow.textContent = 'Gran Mendoza';
       dom.listTitle.textContent = 'Elegí tu próxima parada';
-      dom.listIntro.textContent = 'Un mapa para recorrer los bares del Gran Mendoza. Datos de OpenStreetMap, pendientes de verificación.';
+      const verified = state.bars.filter((feature) => feature.properties.estado === 'verificado').length;
+      dom.listIntro.textContent = verified
+        ? `Un mapa para recorrer los bares del Gran Mendoza. Flavia ya verificó ${verified} de ${state.bars.length}.`
+        : 'Un mapa para recorrer los bares del Gran Mendoza. Datos de OpenStreetMap, pendientes de verificación.';
     } else if (zone) {
       dom.listEyebrow.textContent = zone.localidad || 'Zona';
       dom.listTitle.textContent = zone.nombre;
@@ -356,7 +405,7 @@
 
     const kicker = document.createElement('span');
     kicker.className = 'bar-card__kicker';
-    const category = props.categoria_label || props.categoria || 'Bar';
+    const category = [styleNames(props).join(', '), priceSign(props)].filter(Boolean).join(' · ');
     kicker.textContent = state.activeZone === CONFIG.allZone && zone
       ? `${zone.nombre} · ${category}`
       : category;
@@ -397,7 +446,7 @@
 
     const text = document.createElement('p');
     text.textContent = zone
-      ? 'No hay bares cargados en esta zona desde OpenStreetMap.'
+      ? 'Pronto vamos a sumar los primeros.'
       : 'Los datos de OpenStreetMap todavía no tienen bares cargados con los criterios de esta versión.';
 
     wrapper.append(sparkle, title, text);
@@ -449,6 +498,11 @@
     dom.sheetToggle.setAttribute('aria-expanded', String(expanded));
   }
 
+  function showList() {
+    closeDetail();
+    dom.listView.hidden = false;
+  }
+
   function closeDetail() {
     if (!state.selectedId && dom.detailView.hidden) return;
 
@@ -473,6 +527,7 @@
   /* ---------- Detail ---------- */
 
   function selectBar(id) {
+    if (app.editing) return;
     const feature = state.barById.get(id);
     if (!feature) return;
     if (!getFilteredBars().includes(feature)) return;
@@ -533,6 +588,9 @@
     back.addEventListener('click', closeDetail);
     fragment.append(back);
 
+    const top = document.createElement('div');
+    fragment.append(top);
+
     const eyebrow = document.createElement('p');
     eyebrow.className = 'detail__eyebrow';
     eyebrow.textContent = [zone && zone.nombre, props.localidad].filter(Boolean).join(' · ');
@@ -546,18 +604,23 @@
     name.id = 'detailName';
     name.textContent = props.nombre || 'Bar sin nombre';
 
-    const pill = document.createElement('span');
-    pill.className = 'pill';
-    pill.textContent = props.categoria_label || props.categoria || 'Bar';
+    const tags = element('div', 'tags');
+    tags.append(...styleNames(props).map((style) => element('span', 'pill', style)));
+    if (priceSign(props)) {
+      const price = element('span', 'pill pill--price', `${priceSign(props)} ${PRICES[props.precio]}`);
+      tags.append(price);
+    }
 
-    head.append(name, pill);
+    head.append(name, tags);
     fragment.append(head);
 
     const address = document.createElement('p');
     address.className = 'detail__address';
     if (!props.direccion) address.classList.add('is-missing');
-    address.textContent = props.direccion || 'Dirección no cargada en OpenStreetMap';
+    address.textContent = props.direccion || 'Dirección sin cargar';
     fragment.append(address);
+
+    if (props.resena) fragment.append(createReview(props.resena, 'Flavia', props.resena_en));
 
     fragment.append(createVerificationStatus(props));
 
@@ -628,14 +691,40 @@
 
     fragment.append(actions);
 
+    const end = document.createElement('div');
+    fragment.append(end);
+
     const source = document.createElement('p');
     source.className = 'detail__source';
     source.textContent = props.actualizado
-      ? `Datos de OpenStreetMap · actualizado el ${formatDate(props.actualizado)}.`
-      : 'Datos de OpenStreetMap.';
+      ? `Datos de ${sourceName(props)} · actualizado el ${formatDate(props.actualizado)}.`
+      : `Datos de ${sourceName(props)}.`;
     fragment.append(source);
 
     dom.detailView.replaceChildren(fragment);
+    app.onDetail.forEach((callback) => callback({ feature, top, end }));
+  }
+
+  // Los estilos los elige Flavia; hasta entonces se muestra la categoría de OpenStreetMap.
+  function styleNames(props) {
+    return props.estilos && props.estilos.length ? props.estilos : [props.categoria_label || props.categoria || 'Bar'];
+  }
+
+  function priceSign(props) {
+    return PRICES[props.precio] ? '$'.repeat(props.precio) : '';
+  }
+
+  function sourceName(props) {
+    return props.fuente || 'OpenStreetMap';
+  }
+
+  function createReview(text, author, date) {
+    const review = element('figure', 'review');
+    review.append(
+      element('blockquote', 'review__text', text),
+      element('figcaption', 'review__by', date ? `${author} · ${formatDate(date)}` : author)
+    );
+    return review;
   }
 
   function createVerificationStatus(props) {
@@ -660,7 +749,7 @@
       const when = props.verificado_en ? ` el ${formatDate(props.verificado_en)}` : '';
       text.textContent = `Revisado por ${verifier}${when}.`;
     } else {
-      text.textContent = 'Datos de OpenStreetMap. Falta la revisión de Flavia.';
+      text.textContent = `Datos de ${sourceName(props)}. Falta la verificación.`;
     }
 
     body.append(title, text);
@@ -854,6 +943,7 @@
     const map = state.map;
 
     map.on('click', CONFIG.layers.clusters, (event) => {
+      if (app.editing) return;
       const feature = event.features && event.features[0];
       if (!feature || !feature.properties) return;
       const source = map.getSource(CONFIG.sourceId);
@@ -924,7 +1014,7 @@
     state.map.easeTo({
       center: [lon, lat],
       zoom,
-      padding: getMapPadding(),
+      offset: getSheetOffset(),
       duration: state.reduceMotion ? 0 : duration,
       essential: true
     });
@@ -936,6 +1026,13 @@
     const bottom = Math.min(Math.ceil(dom.sheet.getBoundingClientRect().height) + 26, Math.round(height * 0.64));
     const side = Math.min(26, Math.round((dom.map.clientWidth || window.innerWidth) * 0.07));
     return { top, bottom, left: side, right: side };
+  }
+
+  // Corre el centro a la parte visible del mapa. Se usa offset porque el padding de
+  // easeTo queda guardado en el mapa y después impide encuadrar todas las zonas.
+  function getSheetOffset() {
+    const { top, bottom } = getMapPadding();
+    return [0, (top - bottom) / 2];
   }
 
   function getBarsBounds(features) {
@@ -1002,6 +1099,13 @@
   }
 
   /* ---------- Small helpers ---------- */
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
 
   function clearSelectedBar() {
     if (state.selectedId && state.mapReady && state.map) {
@@ -1088,5 +1192,11 @@
       return window.CSS.escape(String(value));
     }
     return String(value).replace(/["\\]/g, '\\$&');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
   }
 })();
