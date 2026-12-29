@@ -116,3 +116,5 @@ fieldset.field { margin: 0; padding: 0; border: 0; }
   .crosshair { left: var(--map-center); top: 55%; }
   .toast { left: var(--map-center); top: 76px; max-width: min(calc(100vw - var(--panel-width) - 140px), 440px); }
 }
+.pending__name { margin: 4px 0 0; color: var(--cream); font: 500 1.5rem/1.05 var(--font-serif); }
+.pending__text { margin: 6px 0 0; color: var(--lilac-200); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }

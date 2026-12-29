@@ -10,7 +10,7 @@
   const BOUNDS = [[-69.15, -33.2], [-68.55, -32.7]];
   const MIN_PLACE_ZOOM = 14;
   const MIN_AREA = 0.0008; // lado mínimo de una zona, en grados (unos 80 m)
-  const VIEWS = ['place', 'form', 'pending', 'zones', 'area', 'zone'];
+  const VIEWS = ['place', 'form', 'pending', 'zones', 'area', 'zone', 'suggest'];
   const STYLES = ['Coctelería elegante', 'Coctelería de autor', 'Cervecería'];
   const TEXT_FIELDS = ['nombre', 'precio', 'zona', 'localidad', 'direccion', 'resena', 'horarios', 'instagram', 'telefono', 'web', 'facebook', 'descripcion'];
   const ZONE_FIELDS = ['nombre', 'localidad', 'detalle'];
@@ -22,14 +22,34 @@
 
   const state = {
     view: null,    // una de VIEWS; null es el visor común
-    editing: null, // { id: string|null, coords: [lon, lat], original: valores del formulario }
+    editing: null, // { id: string|null, coords: [lon, lat], original: valores del formulario, suggestion }
     zone: null,    // { id: string|null, bbox, moved, original: valores del formulario }
+    suggest: null, // { coords } mientras alguien del público sugiere un bar
     area: null,    // bbox que se está estirando en la vista area
     handles: [],
     pin: null,
     busy: false,
     activation: '', // código del enlace para elegir la clave
     toastTimer: 0
+  };
+
+  // Lo que usa sugerencias.js, que ubica el pin con estas mismas herramientas.
+  app.panel = {
+    startSuggesting() {
+      state.suggest = { coords: null };
+      startPlacing(null);
+    },
+    moveSuggestion: () => startPlacing(state.suggest.coords),
+    suggestionCoords: () => state.suggest.coords,
+    setBusy(busy) {
+      state.busy = busy;
+      if (state.pin) state.pin.setDraggable(!busy);
+    },
+    close: finishEditing,
+    zoneAt,
+    toast,
+    showError,
+    plain
   };
 
   bindUi();
@@ -57,7 +77,11 @@
     $('onlyPending').addEventListener('change', syncFilter);
     $('placeOk').addEventListener('click', confirmPlace);
     $('placeHere').addEventListener('click', goToMyLocation);
-    $('placeCancel').addEventListener('click', () => (state.editing ? showView('form') : finishEditing()));
+    $('placeCancel').addEventListener('click', () => {
+      if (state.suggest && state.suggest.coords) showView('suggest');
+      else if (state.editing) showView('form');
+      else finishEditing();
+    });
     $('movePin').addEventListener('click', () => startPlacing(state.editing.coords));
     $('formBack').addEventListener('click', cancelForm);
     $('removeBar').addEventListener('click', removeBar);
@@ -74,7 +98,7 @@
     });
 
     app.onDetail.push(({ feature, top }) => {
-      if (!servicio.esEditora()) return;
+      if (!servicio.esEditora() || feature.properties.estado === 'sugerido') return;
       const edit = app.element('button', 'button button--primary edit-button', 'Editar este bar');
       edit.type = 'button';
       edit.addEventListener('click', () => editBar(feature));
@@ -93,13 +117,14 @@
   function syncRole() {
     const editor = servicio.esEditora();
     $('adminTools').hidden = !editor;
+    $('suggestBar').hidden = editor;
     $('demoNotice').hidden = !servicio.prueba;
     $('adminAccess').hidden = false;
     $('adminAccess').textContent = editor ? 'Salir de la edición' : 'Soy Flavia';
     if (!editor) $('onlyPending').checked = false;
     syncFilter();
     if (app.state.selectedId) app.setBars(app.state.bars);
-    if (editor) loadPending().catch((error) => console.warn('No se pudieron leer las reseñas pendientes.', error));
+    if (editor) loadPending().catch((error) => console.warn('No se pudo leer lo que falta aprobar.', error));
   }
 
   function syncFilter() {
@@ -206,6 +231,7 @@
   function finishEditing() {
     state.editing = null;
     state.zone = null;
+    state.suggest = null;
     showView(null);
     app.refreshList();
   }
@@ -225,14 +251,14 @@
     openForm(bar.id, feature.geometry.coordinates.slice(0, 2), values);
   }
 
-  function openForm(id, coords, values) {
+  function openForm(id, coords, values, suggestion = null) {
     renderZoneOptions();
-    state.editing = { id, coords, original: { ...values, coords: coords.join() } };
+    state.editing = { id, coords, suggestion, original: { ...values, coords: coords.join() } };
     TEXT_FIELDS.forEach((field) => { form.elements[field].value = values[field] || ''; });
     form.querySelectorAll('[name="precio"]').forEach((radio) => { radio.checked = radio.value === (values.precio || ''); });
     form.elements.verificado.checked = Boolean(values.verificado);
     renderStyles(values.estilos ? values.estilos.split('|') : []);
-    $('formTitle').textContent = id ? values.nombre : 'Bar nuevo';
+    $('formTitle').textContent = id ? values.nombre : (suggestion ? 'Bar sugerido' : 'Bar nuevo');
     $('removeBox').hidden = !id;
     $('formError').hidden = true;
     syncLocalidad();
@@ -302,7 +328,7 @@
     $('formError').hidden = true;
 
     const values = readForm();
-    const { id, coords } = state.editing;
+    const { id, coords, suggestion } = state.editing;
     const changed = changedFields();
 
     if (!values.nombre) return failField('nombre', 'Falta el nombre del bar.');
@@ -326,10 +352,14 @@
         if (!current) throw new DatosError('Este bar ya no está en el mapa.');
         feature = structuredClone(current);
       } else {
-        feature = newFeature(newId(values.nombre), coords);
+        feature = suggestion ? suggestedFeature(suggestion, coords) : newFeature(newId(values.nombre), coords);
       }
       applyValues(feature, values, coords, id ? changed : [...TEXT_FIELDS, 'estilos', 'verificado']);
       await servicio.guardarBares([feature]);
+      if (suggestion) {
+        await servicio.resolverSugerencia(suggestion.id, 'aprobada');
+        loadPending().catch(() => {});
+      }
       finishEditing();
       app.setBars(combinar(app.state.bars, [{ id: feature.properties.id, feature }]));
       app.selectBar(feature.properties.id);
@@ -390,6 +420,14 @@
         notas: 'Cargado desde el panel de edición.', actualizado: today()
       }
     };
+  }
+
+  // El id sale de la sugerencia: si algo falla y se reintenta, no se duplica el bar.
+  function suggestedFeature({ id }, coords) {
+    const feature = newFeature(`sugerido-${id}`, coords);
+    feature.properties.fuente = 'una sugerencia del público';
+    feature.properties.notas = 'Sugerido por el público y aprobado por Flavia.';
+    return feature;
   }
 
   async function removeBar() {
@@ -743,13 +781,14 @@
     zoneForm.elements[field].focus();
   }
 
-  /* ---------- Reseñas por aprobar ---------- */
+  /* ---------- Bares y reseñas por aprobar ---------- */
 
   async function loadPending() {
     try {
-      const pending = await servicio.pendientes();
-      $('openPending').textContent = pending.length ? `Reseñas (${pending.length})` : 'Reseñas';
-      return pending;
+      const [suggestions, reviews] = await Promise.all([servicio.sugerencias(), servicio.pendientes()]);
+      const total = suggestions.length + reviews.length;
+      $('openPending').textContent = total ? `Aprobar (${total})` : 'Aprobar';
+      return { suggestions, reviews };
     } catch (error) {
       if (error.status === 401) syncRole();
       throw error;
@@ -758,10 +797,10 @@
 
   async function openPending() {
     showView('pending');
-    $('pendingList').replaceChildren(app.element('p', 'reviews__empty', 'Cargando reseñas…'));
+    $('pendingList').replaceChildren(app.element('p', 'reviews__empty', 'Cargando…'));
     try {
       const pending = await loadPending();
-      $('pendingList').replaceChildren(...pending.map(createPending));
+      $('pendingList').replaceChildren(...pending.suggestions.map(createSuggestion), ...pending.reviews.map(createPending));
       syncPendingEmpty();
     } catch (error) {
       const message = app.element('p', 'form-error');
@@ -773,16 +812,72 @@
 
   function syncPendingEmpty() {
     if (!$('pendingList').children.length) {
-      $('pendingList').append(app.element('p', 'reviews__empty', 'No hay reseñas esperando. Las nuevas aparecen acá.'));
+      $('pendingList').append(app.element('p', 'reviews__empty', 'No hay nada esperando. Los bares y las reseñas que mande la gente aparecen acá.'));
     }
   }
 
   function createPending(review) {
     const bar = app.state.barById.get(review.bar_id);
+    const { card, act, addButton } = createPendingCard(
+      app.element('p', 'pending__bar', bar ? `Reseña de ${bar.properties.nombre}` : 'Reseña de un bar que ya no está en el mapa'),
+      app.createReview(review.texto, review.nombre, review.creada)
+    );
+    addButton('Aprobar', 'primary', () => act(() => servicio.aprobarResena(review.id), 'Reseña publicada.'));
+    addButton('Borrar', 'ghost', async () => {
+      if (await confirmDialog('¿Borrar esta reseña?', 'No se puede recuperar.', 'Borrar', 'Cancelar')) {
+        act(() => servicio.borrarResena(review.id), 'Reseña borrada.');
+      }
+    });
+    return card;
+  }
+
+  function createSuggestion(suggestion) {
+    const coords = [suggestion.lon, suggestion.lat];
+    const zone = zoneAt(coords);
+    const { card, act, addButton } = createPendingCard(
+      app.element('p', 'pending__bar', 'Bar sugerido'),
+      app.element('h3', 'pending__name', suggestion.nombre),
+      app.element('p', 'pending__text', [zone ? zone.nombre : 'Fuera de las zonas', suggestion.direccion, suggestion.instagram].filter(Boolean).join(' · ')),
+      ...(suggestion.comentario ? [app.element('p', 'pending__text', `“${suggestion.comentario}”`)] : [])
+    );
+    const review = () => openForm(null, coords, {
+      nombre: suggestion.nombre, direccion: suggestion.direccion || '', instagram: suggestion.instagram || '',
+      zona: zone ? zone.id : '', estilos: '', verificado: false
+    }, suggestion);
+
+    // Sin zona falta la localidad, así que se completa en el formulario.
+    addButton('Aprobar', 'primary', () => (zone ? act(async () => {
+      const feature = suggestedFeature(suggestion, coords);
+      Object.assign(feature.properties, {
+        nombre: suggestion.nombre, direccion: suggestion.direccion, instagram: suggestion.instagram,
+        zona: zone.id, localidad: zone.localidad
+      });
+      await servicio.guardarBares([feature]);
+      await servicio.resolverSugerencia(suggestion.id, 'aprobada');
+      app.setBars(combinar(app.state.bars, [{ id: feature.properties.id, feature }]));
+    }, `${suggestion.nombre} ya está en el mapa.`) : review()));
+    addButton('Rechazar', 'ghost', async () => {
+      if (await confirmDialog(`¿Rechazar ${suggestion.nombre}?`, 'No va a aparecer en el mapa.', 'Rechazar', 'Cancelar')) {
+        act(() => servicio.resolverSugerencia(suggestion.id, 'rechazada'), 'Sugerencia rechazada.');
+      }
+    });
+    addButton('Ver en el mapa y completar', 'ghost button--wide', review);
+    return card;
+  }
+
+  function createPendingCard(...content) {
     const card = app.element('article', 'pending');
     const actions = app.element('div', 'pending__actions');
     const error = app.element('p', 'form-error');
     error.hidden = true;
+    card.append(...content, error, actions);
+
+    const addButton = (label, kind, onClick) => {
+      const button = app.element('button', `button button--${kind}`, label);
+      button.type = 'button';
+      button.addEventListener('click', onClick);
+      actions.append(button);
+    };
 
     const act = async (task, message) => {
       actions.querySelectorAll('button').forEach((button) => { button.disabled = true; });
@@ -800,25 +895,7 @@
       }
     };
 
-    const approve = app.element('button', 'button button--primary', 'Aprobar');
-    approve.type = 'button';
-    approve.addEventListener('click', () => act(() => servicio.aprobarResena(review.id), 'Reseña publicada.'));
-    const reject = app.element('button', 'button button--ghost', 'Borrar');
-    reject.type = 'button';
-    reject.addEventListener('click', async () => {
-      if (await confirmDialog('¿Borrar esta reseña?', 'No se puede recuperar.', 'Borrar', 'Cancelar')) {
-        act(() => servicio.borrarResena(review.id), 'Reseña borrada.');
-      }
-    });
-
-    actions.append(approve, reject);
-    card.append(
-      app.element('p', 'pending__bar', bar ? bar.properties.nombre : 'Bar que ya no está en el mapa'),
-      app.createReview(review.texto, review.nombre, review.creada),
-      error,
-      actions
-    );
-    return card;
+    return { card, act, addButton };
   }
 
   /* ---------- Ubicar el pin ---------- */
@@ -826,16 +903,17 @@
   function syncPin() {
     if (state.pin) state.pin.remove();
     state.pin = null;
-    if (state.view !== 'form' || !app.state.map) return;
+    const placed = { form: state.editing, suggest: state.suggest }[state.view];
+    if (!placed || !app.state.map) return;
 
     const element = app.element('div', 'pin');
-    state.pin = new maplibregl.Marker({ element, draggable: true }).setLngLat(state.editing.coords).addTo(app.state.map);
+    state.pin = new maplibregl.Marker({ element, draggable: true }).setLngLat(placed.coords).addTo(app.state.map);
     element.setAttribute('aria-label', 'Pin del bar. Arrastralo para moverlo.');
-    state.pin.on('dragend', () => { state.editing.coords = roundCoords(state.pin.getLngLat()); });
+    state.pin.on('dragend', () => { placed.coords = roundCoords(state.pin.getLngLat()); });
     window.setTimeout(() => {
-      if (state.view !== 'form') return;
+      if (state.view !== 'form' && state.view !== 'suggest') return;
       app.state.map.easeTo({
-        center: state.editing.coords,
+        center: placed.coords,
         zoom: Math.max(app.state.map.getZoom(), 16),
         offset: app.getSheetOffset(),
         duration: reduceMotion ? 0 : 450
@@ -890,6 +968,11 @@
     app.state.map.stop();
     const { x, y } = crosshairPoint();
     const coords = roundCoords(app.state.map.unproject([x, y]));
+    if (state.suggest) {
+      state.suggest.coords = coords;
+      showView('suggest');
+      return;
+    }
     if (state.editing) {
       state.editing.coords = coords;
       showView('form');

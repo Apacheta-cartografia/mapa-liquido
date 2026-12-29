@@ -64,7 +64,7 @@ Estos criterios son de la v1. Si Flavia decide sumar restobares o bares de calle
 | `osm_tipo` | string | sí (si viene de OSM) | `node` o `way`. |
 | `osm_id` | integer | sí (si viene de OSM) | ID del objeto en OSM. |
 | `osm_url` | string | sí (si viene de OSM) | Enlace al objeto en OpenStreetMap. |
-| `fuente` | string | sí | `OpenStreetMap`, `OpenStreetMap y Flavia` si ella corrigió datos, o `Flavia` si lo cargó ella. |
+| `fuente` | string | sí | `una sugerencia del público`, `OpenStreetMap`, `OpenStreetMap y Flavia` si ella corrigió datos, o `Flavia` si lo cargó ella. |
 | `estado` | string | sí | `pendiente` o `verificado`. |
 | `verificado_por` | string \| null | no | Persona que verificó. |
 | `verificado_en` | string \| null | no | Fecha `YYYY-MM-DD` de verificación. |

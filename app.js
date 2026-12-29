@@ -65,6 +65,7 @@
     zones: [],
     zoneById: new Map(),
     bars: [],
+    suggested: [], // bares que sugirió esta persona y siguen sin aprobar; nadie más los ve
     barById: new Map(),
     activeZone: CONFIG.allZone,
     styles: new Set(),
@@ -89,8 +90,10 @@
     editing: false,   // con el panel de edición abierto, el mapa no cambia de vista
     setBars,
     setZones,
+    setSuggested,
     setActiveZone,
     refreshList,
+    clearFilters,
     selectBar,
     showList,
     getMapPadding,
@@ -195,7 +198,7 @@
 
   function setBars(features) {
     state.bars = features;
-    state.barById = new Map(features.map((feature) => [feature.properties.id, feature]));
+    state.barById = new Map([...features, ...state.suggested].map((feature) => [feature.properties.id, feature]));
     renderZoneChips();
     renderFilters();
     updateLayoutVars();
@@ -205,6 +208,11 @@
     const selected = state.barById.get(state.selectedId);
     if (selected) renderDetail(selected);
     else closeDetail();
+  }
+
+  function setSuggested(features) {
+    state.suggested = features;
+    setBars(state.bars);
   }
 
   function refreshList() {
@@ -394,7 +402,7 @@
   }
 
   function getFilteredBars() {
-    return state.bars.filter((feature) => (
+    return [...state.suggested, ...state.bars].filter((feature) => (
       (state.activeZone === CONFIG.allZone || feature.properties.zona === state.activeZone) &&
       (!app.barFilter || app.barFilter(feature.properties)) &&
       (!state.styles.size || (feature.properties.estilos || []).some((style) => state.styles.has(style))) &&
@@ -527,6 +535,7 @@
     const meta = document.createElement('span');
     meta.className = 'bar-card__meta';
     meta.textContent = [
+      props.estado === 'sugerido' && 'Sujeto a aprobación',
       state.activeZone === CONFIG.allZone && zone && zone.nombre,
       (props.estilos || []).join(', '),
       priceSign(props),
@@ -882,6 +891,7 @@
 
     const source = document.createElement('p');
     source.className = 'detail__source';
+    source.hidden = props.estado === 'sugerido';
     source.textContent = props.actualizado
       ? `Datos de ${sourceName(props)} · actualizado el ${formatDate(props.actualizado)}.`
       : `Datos de ${sourceName(props)}.`;
@@ -915,6 +925,7 @@
 
   function createVerificationStatus(props) {
     const verified = props.estado === 'verificado';
+    const suggested = props.estado === 'sugerido';
     const wrapper = document.createElement('div');
     wrapper.className = `status${verified ? ' status--verified' : ''}`;
 
@@ -926,11 +937,13 @@
 
     const title = document.createElement('p');
     title.className = 'status__title';
-    title.textContent = verified ? 'Verificado' : 'Pendiente de verificación';
+    title.textContent = suggested ? 'Sujeto a aprobación' : (verified ? 'Verificado' : 'Pendiente de verificación');
 
     const text = document.createElement('p');
     text.className = 'status__text';
-    if (verified) {
+    if (suggested) {
+      text.textContent = 'Por ahora lo ves solo vos, en este dispositivo. Cuando Flavia lo apruebe, lo ve todo el mundo.';
+    } else if (verified) {
       const verifier = props.verificado_por || 'Flavia';
       const when = props.verificado_en ? ` el ${formatDate(props.verificado_en)}` : '';
       text.textContent = `Revisado por ${verifier}${when}.`;
@@ -1040,6 +1053,7 @@
     const source = CONFIG.sourceId;
     const clusterFilter = ['has', 'point_count'];
     const pointFilter = ['!', ['has', 'point_count']];
+    const suggested = ['==', ['get', 'estado'], 'sugerido'];
     const selected = ['any', ['boolean', ['feature-state', 'selected'], false], ['boolean', ['feature-state', 'hover'], false]];
 
     map.addLayer({
@@ -1103,9 +1117,9 @@
       source,
       filter: pointFilter,
       paint: {
-        'circle-color': ['case', selected, '#f7ecf4', '#c94586'],
+        'circle-color': ['case', selected, '#f7ecf4', suggested, '#1d0e2a', '#c94586'],
         'circle-radius': ['case', selected, 9, 7],
-        'circle-stroke-color': ['case', selected, '#c94586', '#f7ecf4'],
+        'circle-stroke-color': ['case', selected, '#c94586', suggested, '#e7a6c8', '#f7ecf4'],
         'circle-stroke-opacity': 1,
         'circle-stroke-width': 2
       }
@@ -1130,7 +1144,7 @@
       source,
       filter: pointFilter,
       layout: {
-        'text-field': ['get', 'nombre'],
+        'text-field': ['case', suggested, ['concat', ['get', 'nombre'], '\n(sujeto a aprobación)'], ['get', 'nombre']],
         'text-font': ['Noto Sans Regular'],
         'text-size': 12,
         'text-max-width': 9,

@@ -146,3 +146,52 @@ revoke all on function public.limitar_resenas() from public;
 drop trigger if exists limitar_resenas on public.resenas;
 create trigger limitar_resenas before insert on public.resenas
   for each row execute function public.limitar_resenas();
+
+-- Bares sugeridos por el público. Entran siempre pendientes y solo los lee Flavia.
+-- El id lo genera el navegador de quien sugiere, que después consulta con él cómo sigue.
+create table if not exists public.sugerencias (
+  id uuid primary key,
+  nombre text not null check (char_length(btrim(nombre)) between 1 and 120),
+  direccion text check (char_length(direccion) <= 160),
+  instagram text check (char_length(instagram) <= 200),
+  comentario text check (char_length(comentario) <= 500),
+  lon double precision not null check (lon between -69.15 and -68.55),
+  lat double precision not null check (lat between -33.2 and -32.7),
+  estado text not null default 'pendiente' check (estado in ('pendiente', 'aprobada', 'rechazada')),
+  creada timestamptz not null default now()
+);
+create index if not exists sugerencias_por_estado on public.sugerencias (estado, creada);
+alter table public.sugerencias enable row level security;
+revoke all on public.sugerencias from anon, authenticated;
+grant insert (id, nombre, direccion, instagram, comentario, lon, lat) on public.sugerencias to anon, authenticated;
+grant select, update (estado) on public.sugerencias to authenticated;
+
+drop policy if exists "enviar sugerencia" on public.sugerencias;
+create policy "enviar sugerencia" on public.sugerencias for insert to anon, authenticated with check (estado = 'pendiente');
+drop policy if exists "leer sugerencias" on public.sugerencias;
+create policy "leer sugerencias" on public.sugerencias for select to authenticated using ((select public.es_editora()));
+drop policy if exists "resolver sugerencia" on public.sugerencias;
+create policy "resolver sugerencia" on public.sugerencias for update to authenticated
+  using ((select public.es_editora())) with check ((select public.es_editora()));
+
+-- Quien sugirió conoce el id y puede saber el estado, sin ver nada de las demás.
+create or replace function public.estado_sugerencias(ids uuid[]) returns table (id uuid, estado text)
+language sql stable security definer set search_path = ''
+as $$ select s.id, s.estado from public.sugerencias s where s.id = any (ids[1:50]) $$;
+revoke all on function public.estado_sugerencias(uuid[]) from public;
+grant execute on function public.estado_sugerencias(uuid[]) to anon, authenticated;
+
+-- Freno simple contra el spam.
+create or replace function public.limitar_sugerencias() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if (select count(*) from public.sugerencias where estado = 'pendiente') >= 200 then
+    raise exception 'Hay demasiadas sugerencias esperando revisión' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+revoke all on function public.limitar_sugerencias() from public, anon, authenticated;
+drop trigger if exists limitar_sugerencias on public.sugerencias;
+create trigger limitar_sugerencias before insert on public.sugerencias
+  for each row execute function public.limitar_sugerencias();

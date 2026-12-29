@@ -7,6 +7,7 @@
   if (!servicio) return;
 
   app.onDetail.push(({ feature, end }) => {
+    if (feature.properties.estado === 'sugerido') return; // todavía no es un bar del mapa
     const barId = feature.properties.id;
     const section = app.element('section', 'reviews');
     const list = app.element('div');
