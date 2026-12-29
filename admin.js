@@ -189,7 +189,8 @@
     VIEWS.forEach((name) => { $(`${name}View`).hidden = name !== view; });
     app.dom.listView.hidden = Boolean(view) || Boolean(app.state.selectedId);
     app.dom.detailView.hidden = Boolean(view) || !app.state.selectedId;
-    app.dom.sheet.classList.remove('is-expanded', 'is-empty');
+    app.setPanel('half');
+    app.dom.sheet.classList.remove('is-empty');
     const onMap = view === 'place' || view === 'area';
     app.dom.sheet.classList.toggle('is-place', onMap);
     app.dom.sheet.classList.toggle('is-detail', view ? !onMap : Boolean(app.state.selectedId));
@@ -539,6 +540,10 @@
   // Parte del mapa que queda libre entre el encabezado, los controles y el panel.
   function freeBox() {
     const map = $('map').getBoundingClientRect();
+    if (app.sideLayout.matches) {
+      const { top, bottom, left, right } = app.getMapPadding();
+      return { top, bottom: map.height - bottom, left, right: map.width - right, width: map.width, height: map.height };
+    }
     const top = app.dom.topbar.querySelector('.topbar__row').getBoundingClientRect().bottom - map.top + 40;
     const bottom = app.dom.sheet.getBoundingClientRect().top - map.top - 28;
     return { top, bottom: Math.max(bottom, top + 60), left: 30, right: map.width - 76, width: map.width, height: map.height };

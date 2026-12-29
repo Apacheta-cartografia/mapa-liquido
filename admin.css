@@ -62,9 +62,10 @@
 .sheet.is-place .sheet__scroll { padding-bottom: 18px; }
 .is-editing .zone-chips { visibility: hidden; }
 
-.admin-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-.admin-tools .button { flex: 1 1 140px; }
-.admin-tools .check, .admin-tools .notice { flex: 1 1 100%; margin: 0; }
+.admin-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.admin-tools .button { min-height: 42px; padding: 0 6px; letter-spacing: 0.05em; }
+.admin-tools .check, .admin-tools .notice { grid-column: 1 / -1; margin: 0; }
+.admin-tools .check { min-height: 40px; padding: 8px 0; }
 .edit-button { margin: 0 0 16px; }
 
 .form--light .field label { color: var(--ink-light); font-size: 13px; }
@@ -109,3 +110,9 @@ fieldset.field { margin: 0; padding: 0; border: 0; }
 /* Con las zonas ocultas, ese lugar del encabezado es mapa y se puede tocar. */
 .is-editing .topbar__inner { pointer-events: none; }
 .is-editing .topbar__row { pointer-events: auto; }
+
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  .sheet.is-place { bottom: auto; max-height: calc(100dvh - 90px); }
+  .crosshair { left: var(--map-center); top: 55%; }
+  .toast { left: var(--map-center); top: 76px; max-width: min(calc(100vw - var(--panel-width) - 140px), 440px); }
+}
