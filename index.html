@@ -26,13 +26,13 @@
   <link rel="preconnect" href="https://unpkg.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="styles.css?v=7">
-  <link rel="stylesheet" href="admin.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="admin.css?v=8">
   <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous" defer></script>
-  <script src="datos.js?v=7" defer></script>
-  <script src="app.js?v=7" defer></script>
-  <script src="resenas.js?v=7" defer></script>
-  <script src="admin.js?v=7" defer></script>
+  <script src="datos.js?v=8" defer></script>
+  <script src="app.js?v=8" defer></script>
+  <script src="resenas.js?v=8" defer></script>
+  <script src="admin.js?v=8" defer></script>
 </head>
 <body>
   <div class="app" id="app">
@@ -77,26 +77,25 @@
     <div class="zone-frame" id="zoneFrame" aria-hidden="true" hidden></div>
 
     <section class="sheet" id="sheet" aria-label="Bares del Gran Mendoza">
-      <button class="sheet__handle" id="sheetToggle" type="button" aria-expanded="false" aria-controls="sheetContent" aria-label="Ampliar o reducir el panel de bares">
+      <button class="sheet__handle" id="sheetToggle" type="button" aria-expanded="true" aria-controls="sheetContent" aria-label="Achicar o abrir el panel">
         <span class="sheet__grabber" aria-hidden="true"></span>
+        <svg class="sheet__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
       </button>
 
       <div class="sheet__scroll" id="sheetContent">
         <section class="view" id="listView">
+          <header class="sheet-head" id="sheetHead">
+            <h1 class="sheet-title" id="listTitle">Elegí tu próxima parada</h1>
+            <p class="sheet-sub"><span id="resultsMeta" aria-live="polite"></span><span id="listIntro">Bares del Gran Mendoza</span></p>
+          </header>
           <div class="admin-tools" id="adminTools" hidden>
             <p class="notice" id="demoNotice" hidden><strong>Modo de prueba.</strong> Los cambios quedan solo en este dispositivo.</p>
-            <button class="button button--primary" id="addBar" type="button">+ Agregar bar</button>
+            <button class="button button--primary" id="addBar" type="button">+ Bar</button>
             <button class="button button--ghost" id="openPending" type="button">Reseñas</button>
             <button class="button button--ghost" id="openZones" type="button">Zonas</button>
             <label class="check"><input id="onlyPending" type="checkbox"><span>Ver solo los que faltan verificar</span></label>
           </div>
-          <header class="sheet-head">
-            <p class="eyebrow" id="listEyebrow">Gran Mendoza</p>
-            <h1 class="sheet-title" id="listTitle">Elegí tu próxima parada</h1>
-            <p class="sheet-intro" id="listIntro">Un mapa para recorrer los bares del Gran Mendoza. Datos de OpenStreetMap, pendientes de verificación.</p>
-          </header>
           <div class="filters" id="filters" role="group" aria-label="Filtrar por estilo y precio" hidden></div>
-          <p class="results-meta" id="resultsMeta" aria-live="polite"></p>
           <ul class="bar-list" id="barList">
             <li class="list-status">Cargando bares…</li>
           </ul>
@@ -267,9 +266,9 @@
       </div>
 
       <p class="sheet__credit">
-        <span>Datos: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL)</span>
+        <span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span>
         <span aria-hidden="true">·</span>
-        <span>Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles</span>
+        <span><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles</span>
       </p>
     </section>
 

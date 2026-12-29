@@ -72,9 +72,10 @@ El wordmark actual es **tipográfico provisorio**: no se recibió el logo vector
 
 ### Panel inferior
 
-- Altura base con lista, altura de detalle, altura propia para una zona vacía y altura ampliada con handle.
+- Tres tamaños: solo el título, medio y completo. En el teléfono se arrastra desde la manija o el título, o se toca la manija; al costado se abre y se cierra con la flecha.
 - Handle superior táctil; el botón alterna entre la altura normal y la ampliada.
-- Lista con kicker de zona/categoría, nombre serif, dirección y flecha.
+- Lista compacta: nombre serif y una línea con zona, estilo, precio y dirección. Pasar por un bar lo resalta en el mapa.
+- El mapa muestra el nombre de cada bar. Dentro de una zona casi no agrupa pins.
 - Estado vacío con explicación honesta y botón para volver a todos los bares.
 - Créditos OSM/OpenFreeMap siempre visibles en el pie del panel.
 
@@ -86,6 +87,10 @@ El wordmark actual es **tipográfico provisorio**: no se recibió el logo vector
 - Datos disponibles: horario, web, redes, teléfono, descripción.
 - Acciones: "Cómo llegar" (Google Maps) y "Ver en OSM".
 - Nota de actualización al pie.
+
+### Pantallas anchas
+
+Desde 900 px de ancho, o en un teléfono apaisado, el panel pasa a una columna a la izquierda y el mapa queda entero al lado. La consulta de tamaño está en `styles.css`, `admin.css` y `app.js` (`sideLayout`); si cambia, cambia en las tres.
 
 ### Filtros
 

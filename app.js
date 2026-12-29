@@ -14,10 +14,13 @@
       clusterCount: 'bares-cluster-count',
       barHalo: 'bares-halo',
       barMarker: 'bares-marker',
-      barHit: 'bares-hit'
+      barHit: 'bares-hit',
+      barName: 'bares-nombre'
     },
     allZone: 'todos'
   };
+
+  const COLLAPSED_HEIGHT = 118; // igual que .sheet.is-collapsed en styles.css
 
   const FALLBACK_TITLE = 'Mapa Líquido · Bares del Gran Mendoza';
   const PRICES = { 1: 'Económico', 2: 'Intermedio', 3: 'Alto' };
@@ -29,6 +32,9 @@
     arrowLeft: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     external: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>'
   };
+
+  // Pantallas anchas o apaisadas: el panel va al costado. La misma consulta está en styles.css.
+  const sideLayout = window.matchMedia('(min-width: 900px), (min-width: 640px) and (max-height: 520px)');
 
   const dom = {
     app: document.getElementById('app'),
@@ -42,7 +48,7 @@
     sheetScroll: document.getElementById('sheetContent'),
     listView: document.getElementById('listView'),
     detailView: document.getElementById('detailView'),
-    listEyebrow: document.getElementById('listEyebrow'),
+    sheetHead: document.getElementById('sheetHead'),
     listTitle: document.getElementById('listTitle'),
     listIntro: document.getElementById('listIntro'),
     filters: document.getElementById('filters'),
@@ -64,6 +70,7 @@
     styles: new Set(),
     prices: new Set(),
     selectedId: null,
+    hoverId: null,
     listScrollTop: 0,
     map: null,
     mapReady: false,
@@ -86,7 +93,10 @@
     refreshList,
     selectBar,
     showList,
+    getMapPadding,
+    setPanel,
     getSheetOffset,
+    sideLayout,
     element,
     createReview,
     formatDate
@@ -103,6 +113,9 @@
     }
 
     window.addEventListener('resize', handleResize, { passive: true });
+    sideLayout.addEventListener('change', () => {
+      if (!app.editing && !state.selectedId) requestAnimationFrame(() => fitToActiveZone(0));
+    });
     window.addEventListener('orientationchange', handleResize, { passive: true });
 
     if (document.fonts && document.fonts.ready) {
@@ -228,6 +241,15 @@
     });
 
     dom.sheetToggle.addEventListener('click', toggleSheet);
+    [dom.sheetToggle, dom.sheetHead].forEach((node) => node.addEventListener('pointerdown', startSheetDrag));
+    sideLayout.addEventListener('change', () => setPanel('half'));
+
+    // Pasar por un bar de la lista lo resalta en el mapa.
+    dom.barList.addEventListener('pointerover', (event) => {
+      const card = event.target instanceof Element ? event.target.closest('.bar-card') : null;
+      highlightBar(event.pointerType === 'mouse' && card ? card.dataset.barId : null);
+    });
+    dom.barList.addEventListener('pointerleave', () => highlightBar(null));
     dom.aboutButton.addEventListener('click', openAbout);
 
     dom.aboutModal.querySelectorAll('[data-close-modal]').forEach((element) => {
@@ -350,8 +372,8 @@
     dom.detailView.hidden = true;
     dom.detailView.replaceChildren();
     dom.listView.hidden = false;
-    dom.sheet.classList.remove('is-detail', 'is-expanded');
-    dom.sheetToggle.setAttribute('aria-expanded', 'false');
+    dom.sheet.classList.remove('is-detail');
+    if (panelMode() === 'expanded') setPanel('half');
     dom.sheetScroll.scrollTop = 0;
 
     syncChips();
@@ -450,26 +472,23 @@
     const total = filtered.length;
 
     if (state.activeZone === CONFIG.allZone) {
-      dom.listEyebrow.textContent = 'Gran Mendoza';
       dom.listTitle.textContent = 'Elegí tu próxima parada';
       const verified = state.bars.filter((feature) => feature.properties.estado === 'verificado').length;
       dom.listIntro.textContent = verified
-        ? `Un mapa para recorrer los bares del Gran Mendoza. Flavia ya verificó ${verified} de ${state.bars.length}.`
-        : 'Un mapa para recorrer los bares del Gran Mendoza. Datos de OpenStreetMap, pendientes de verificación.';
+        ? `Flavia ya verificó ${verified}`
+        : 'Datos pendientes de verificación';
     } else if (zone) {
-      dom.listEyebrow.textContent = zone.localidad || 'Zona';
       dom.listTitle.textContent = zone.nombre;
-      dom.listIntro.textContent = zone.detalle || '';
+      dom.listIntro.textContent = zone.detalle || zone.localidad || '';
     }
 
-    dom.resultsMeta.hidden = total === 0;
     const count = `${total} ${total === 1 ? 'bar' : 'bares'}`;
     // Con filtros se avisa cuántos quedan afuera por no estar clasificados todavía.
     const unsorted = hasFilters() ? state.bars.filter(({ properties }) => (
       (state.activeZone === CONFIG.allZone || properties.zona === state.activeZone) &&
       ((state.styles.size && !(properties.estilos || []).length) || (state.prices.size && !properties.precio))
     )).length : 0;
-    dom.resultsMeta.textContent = total === 0 ? '' : count + (unsorted ? ` · ${unsorted} sin clasificar` : '');
+    dom.resultsMeta.textContent = count + (unsorted ? ` · ${unsorted} sin clasificar` : '');
     dom.sheet.classList.toggle('is-empty', total === 0 && state.activeZone !== CONFIG.allZone);
 
     const fragment = document.createDocumentFragment();
@@ -501,25 +520,20 @@
     const text = document.createElement('span');
     text.className = 'bar-card__text';
 
-    const kicker = document.createElement('span');
-    kicker.className = 'bar-card__kicker';
-    const category = [styleNames(props).join(', '), priceSign(props)].filter(Boolean).join(' · ');
-    kicker.textContent = state.activeZone === CONFIG.allZone && zone
-      ? `${zone.nombre} · ${category}`
-      : category;
-
     const name = document.createElement('span');
     name.className = 'bar-card__name';
     name.textContent = props.nombre || 'Bar sin nombre';
 
-    text.append(kicker, name);
+    const meta = document.createElement('span');
+    meta.className = 'bar-card__meta';
+    meta.textContent = [
+      state.activeZone === CONFIG.allZone && zone && zone.nombre,
+      (props.estilos || []).join(', '),
+      priceSign(props),
+      props.direccion
+    ].filter(Boolean).join(' · ');
 
-    if (props.direccion) {
-      const meta = document.createElement('span');
-      meta.className = 'bar-card__meta';
-      meta.textContent = props.direccion;
-      text.append(meta);
-    }
+    text.append(name, meta);
 
     const arrow = document.createElement('span');
     arrow.className = 'bar-card__arrow';
@@ -575,7 +589,6 @@
   }
 
   function renderDataError() {
-    dom.listEyebrow.textContent = 'Mapa Líquido';
     dom.listTitle.textContent = 'No se pudieron cargar los bares';
     dom.listIntro.textContent = 'Revisá tu conexión y volvé a intentar.';
     dom.resultsMeta.hidden = true;
@@ -604,9 +617,71 @@
 
   /* ---------- Sheet ---------- */
 
+  // El panel tiene tres tamaños: collapsed (solo el título), half y expanded.
+  // Al costado, en pantallas anchas, usa solo collapsed y half.
+  function panelMode() {
+    if (dom.sheet.classList.contains('is-collapsed')) return 'collapsed';
+    return dom.sheet.classList.contains('is-expanded') ? 'expanded' : 'half';
+  }
+
+  function setPanel(mode) {
+    dom.sheet.classList.toggle('is-collapsed', mode === 'collapsed');
+    dom.sheet.classList.toggle('is-expanded', mode === 'expanded');
+    dom.sheetToggle.setAttribute('aria-expanded', String(mode !== 'collapsed'));
+    if (mode === 'collapsed') dom.sheetScroll.scrollTop = 0;
+  }
+
   function toggleSheet() {
-    const expanded = dom.sheet.classList.toggle('is-expanded');
-    dom.sheetToggle.setAttribute('aria-expanded', String(expanded));
+    if (toggleSheet.dragged) return; // el arrastre ya eligió el tamaño
+    const mode = panelMode();
+    if (sideLayout.matches) setPanel(mode === 'collapsed' ? 'half' : 'collapsed');
+    else setPanel(mode === 'half' ? 'expanded' : 'half');
+  }
+
+  // En el teléfono el panel se arrastra desde la manija o el título.
+  function startSheetDrag(event) {
+    toggleSheet.dragged = false;
+    if (sideLayout.matches || event.button > 0) return;
+    const startY = event.clientY;
+    const startHeight = dom.sheet.getBoundingClientRect().height;
+    let moved = 0;
+
+    const onMove = ({ clientY }) => {
+      moved = startY - clientY;
+      if (!toggleSheet.dragged && Math.abs(moved) < 8) return;
+      toggleSheet.dragged = true;
+      dom.sheet.classList.add('is-dragging');
+      dom.sheet.style.height = `${Math.max(COLLAPSED_HEIGHT, startHeight + moved)}px`;
+    };
+    const onEnd = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      if (!toggleSheet.dragged) return;
+      const height = dom.sheet.getBoundingClientRect().height;
+      dom.sheet.classList.remove('is-dragging');
+      dom.sheet.style.height = '';
+      setPanel(nextPanel(height, moved));
+      window.setTimeout(() => { toggleSheet.dragged = false; }, 0);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+  }
+
+  // Un tirón corto pasa al tamaño siguiente; uno largo, al más cercano.
+  function nextPanel(height, moved) {
+    const half = window.innerHeight * 0.5;
+    if (moved > 0) return height > half * 1.35 || panelMode() === 'half' ? 'expanded' : 'half';
+    return height < half * 0.75 || panelMode() === 'half' ? 'collapsed' : 'half';
+  }
+
+  function highlightBar(id) {
+    if (!state.mapReady || state.hoverId === id) return;
+    const source = CONFIG.sourceId;
+    if (state.hoverId) state.map.setFeatureState({ source, id: state.hoverId }, { hover: false });
+    if (id) state.map.setFeatureState({ source, id }, { hover: true });
+    state.hoverId = id;
   }
 
   function showList() {
@@ -622,8 +697,8 @@
     dom.listView.hidden = false;
     dom.detailView.hidden = true;
     dom.detailView.replaceChildren();
-    dom.sheet.classList.remove('is-detail', 'is-expanded');
-    dom.sheetToggle.setAttribute('aria-expanded', 'false');
+    dom.sheet.classList.remove('is-detail');
+    if (panelMode() === 'expanded') setPanel('half');
     dom.sheetScroll.scrollTop = state.listScrollTop;
     syncDocumentTitle();
 
@@ -644,7 +719,7 @@
     if (!getFilteredBars().includes(feature)) return;
 
     const wasDetail = !dom.detailView.hidden;
-    const wasExpanded = dom.sheet.classList.contains('is-expanded');
+    const wasHalf = panelMode() === 'half';
 
     if (!wasDetail) {
       state.listScrollTop = dom.sheetScroll.scrollTop;
@@ -661,9 +736,9 @@
     renderDetail(feature);
     dom.listView.hidden = true;
     dom.detailView.hidden = false;
-    dom.sheet.classList.remove('is-expanded', 'is-empty');
+    dom.sheet.classList.remove('is-empty');
     dom.sheet.classList.add('is-detail');
-    dom.sheetToggle.setAttribute('aria-expanded', 'false');
+    setPanel('half');
     dom.sheetScroll.scrollTop = 0;
     syncDocumentTitle();
 
@@ -677,7 +752,7 @@
     };
 
     if (state.mapReady) {
-      if ((!wasDetail || wasExpanded) && !state.reduceMotion) {
+      if ((!wasDetail || !wasHalf) && !state.reduceMotion) {
         window.setTimeout(focus, 400);
       } else {
         requestAnimationFrame(focus);
@@ -913,7 +988,7 @@
         zoom: 11,
         minZoom: 9,
         maxZoom: 18,
-        maxBounds: [[-69.15, -33.2], [-68.55, -32.7]],
+        maxBounds: [[-69.35, -33.4], [-68.35, -32.5]],
         attributionControl: false,
         dragRotate: false,
         pitchWithRotate: false,
@@ -938,8 +1013,7 @@
       type: 'geojson',
       data: featureCollection(getFilteredBars()),
       cluster: true,
-      clusterRadius: 42,
-      clusterMaxZoom: 14,
+      ...clusterOptions(),
       promoteId: 'id'
     });
 
@@ -966,7 +1040,7 @@
     const source = CONFIG.sourceId;
     const clusterFilter = ['has', 'point_count'];
     const pointFilter = ['!', ['has', 'point_count']];
-    const selected = ['boolean', ['feature-state', 'selected'], false];
+    const selected = ['any', ['boolean', ['feature-state', 'selected'], false], ['boolean', ['feature-state', 'hover'], false]];
 
     map.addLayer({
       id: CONFIG.layers.clusterHalo,
@@ -1048,6 +1122,29 @@
         'circle-radius': 19
       }
     });
+
+    // Los nombres que no entran se ocultan solos y aparecen al acercar.
+    map.addLayer({
+      id: CONFIG.layers.barName,
+      type: 'symbol',
+      source,
+      filter: pointFilter,
+      layout: {
+        'text-field': ['get', 'nombre'],
+        'text-font': ['Noto Sans Regular'],
+        'text-size': 12,
+        'text-max-width': 9,
+        'text-padding': 4,
+        'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+        'text-radial-offset': 1,
+        'text-justify': 'auto'
+      },
+      paint: {
+        'text-color': ['case', selected, '#ffffff', '#ecdff8'],
+        'text-halo-color': '#12071c',
+        'text-halo-width': 1.6
+      }
+    });
   }
 
   function addMapInteractions() {
@@ -1092,7 +1189,13 @@
     if (!state.mapReady || !state.map) return;
     const source = state.map.getSource(CONFIG.sourceId);
     if (!source) return;
+    source.setClusterOptions({ cluster: true, ...clusterOptions() });
     source.setData(featureCollection(getFilteredBars()));
+  }
+
+  // Dentro de una zona se agrupan solo los pins que quedarían encimados.
+  function clusterOptions() {
+    return { clusterRadius: state.activeZone === CONFIG.allZone ? 42 : 13, clusterMaxZoom: 14 };
   }
 
   function featureCollection(features) {
@@ -1117,7 +1220,7 @@
 
     state.map.fitBounds(bounds, {
       padding: getMapPadding(),
-      maxZoom: state.activeZone === CONFIG.allZone ? 12 : (drawn ? 17 : 15.5),
+      maxZoom: state.activeZone === CONFIG.allZone ? 12 : (drawn ? 17 : 16.5),
       duration: state.reduceMotion ? 0 : duration,
       essential: true
     });
@@ -1138,6 +1241,10 @@
 
   function getMapPadding() {
     const height = dom.map.clientHeight || window.innerHeight;
+    if (sideLayout.matches) {
+      const header = Math.ceil(dom.topbar.getBoundingClientRect().height);
+      return { top: Math.max(84, header + 20), bottom: 30, left: Math.ceil(dom.sheet.getBoundingClientRect().right) + 30, right: 76 };
+    }
     const top = Math.min(Math.ceil(dom.topbar.getBoundingClientRect().height) + 18, Math.round(height * 0.3));
     const bottom = Math.min(Math.ceil(dom.sheet.getBoundingClientRect().height) + 26, Math.round(height * 0.64));
     const side = Math.min(26, Math.round((dom.map.clientWidth || window.innerWidth) * 0.07));
@@ -1147,8 +1254,8 @@
   // Corre el centro a la parte visible del mapa. Se usa offset porque el padding de
   // easeTo queda guardado en el mapa y después impide encuadrar todas las zonas.
   function getSheetOffset() {
-    const { top, bottom } = getMapPadding();
-    return [0, (top - bottom) / 2];
+    const { top, bottom, left, right } = getMapPadding();
+    return [(left - right) / 2, (top - bottom) / 2];
   }
 
   function getBarsBounds(features) {
