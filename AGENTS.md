@@ -12,7 +12,7 @@ La v1 es un sitio estático mobile-first publicado en GitHub Pages. Flavia es la
 
 - **Stack v1 congelado:** HTML, CSS y JavaScript sin build. MapLibre GL JS se carga por CDN (versión fijada en `index.html`). Supabase está autorizado solo para la edición de Flavia y las reseñas, y se usa con `fetch`, sin librería. No introducir React, Vite, TypeScript, otro backend ni gestor de paquetes sin que el proyecto lo pida explícitamente.
 - **Publicación:** GitHub Pages desde la raíz de `main`; no hay workflow de deploy. Mantener `.nojekyll` y rutas relativas.
-- **Datos:** la base es `data/bares.geojson` y los cambios de Flavia viven en Supabase (tablas `bares` y `zonas`) y mandan sobre ella. Si Supabase no responde, el mapa muestra el archivo. No inventar bares, direcciones, horarios, redes ni teléfonos. Si un dato no está en OpenStreetMap y no fue verificado por Flavia, no se publica.
+- **Datos:** la base es `data/bares.geojson` y los cambios de Flavia viven en Supabase (tablas `bares` y `zonas`; lo que manda el público entra por `sugerencias` y `resenas`) y mandan sobre ella. Si Supabase no responde, el mapa muestra el archivo. No inventar bares, direcciones, horarios, redes ni teléfonos. Si un dato no está en OpenStreetMap y no fue verificado por Flavia, no se publica.
 - **Verificación:** todos los bares arrancan con `estado: "pendiente"`. Solo Flavia (o quien ella indique) puede cambiar un bar a `"verificado"`. No tocar `estado`, `verificado_por` ni `verificado_en` sin instrucción explícita.
 - **Trazabilidad:** cada bar debe conservar `osm_tipo`, `osm_id` y `osm_url`. Un bar nuevo sin objeto OSM puede agregarse solo si Flavia lo aportó y quedó registrado en `notas`; usar un `id` estable y documentar la fuente.
 - **Atribución:** no eliminar los créditos a OpenStreetMap, OpenFreeMap y OpenMapTiles del pie del panel, del modal "Acerca de" ni de la documentación. Los datos de bares son una base derivada de OSM bajo ODbL 1.0.
@@ -30,6 +30,7 @@ La v1 es un sitio estático mobile-first publicado en GitHub Pages. Flavia es la
 | `app.js` | Carga de datos, mapa, filtros, lista, detalle, foco y modal. |
 | `datos.js` | Capa de datos: Supabase, modo de prueba (`?prueba`) y combinación con el GeoJSON. |
 | `resenas.js` | Reseñas del público en la ficha. |
+| `sugerencias.js` | Bares que sugiere el público y su estado en el navegador de quien sugiere. |
 | `admin.js`, `admin.css` | Ingreso de Flavia, edición de bares y pines, aprobación de reseñas. |
 | `supabase/esquema.sql` | Tablas y permisos de la base. |
 | `manifest.webmanifest`, `icons/` | Para agregar el mapa a la pantalla de inicio. |

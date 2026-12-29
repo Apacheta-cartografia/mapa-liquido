@@ -6,9 +6,13 @@
 2. Escribir la clave. El dispositivo la recuerda hasta tocar **Salir de la edición**.
 3. Tocar un bar y **Editar este bar**, o **+ Agregar bar**.
 4. En **Zonas** se crean zonas nuevas y se cambia el nombre, el área, los bares o la descripción de las que hay. **Agrandar, achicar o mover la zona** muestra un recuadro: las puntas lo estiran y el centro lo mueve. Quitar una zona no borra sus bares: siguen en el mapa, sin zona.
-5. En **Reseñas** aparecen las del público para aprobar o borrar. Ninguna se publica sola.
+5. En **Aprobar** aparecen los bares sugeridos y las reseñas del público. Un bar se aprueba con un toque, se completa antes de publicarlo o se rechaza. Nada se publica solo.
 
 Los cambios se ven en el mapa apenas se guardan.
+
+## Bares sugeridos por el público
+
+Con **+ Sugerir** cualquiera ubica un bar en el mapa y lo manda. Esa persona lo ve enseguida en su mapa como "Sujeto a aprobación" (la lista queda en su navegador); los demás lo ven cuando Flavia lo aprueba. Al volver a entrar, un aviso le cuenta si se aprobó o no. Un bar aprobado se guarda en `bares` con id `sugerido-{uuid}` y queda pendiente de verificación hasta que Flavia lo marque.
 
 ## Puesta en marcha
 
@@ -24,7 +28,9 @@ El usuario interno es `flavia@mapaliquido.example`, un correo que no existe ni r
 ## Permisos
 
 - Cualquiera lee los bares, las zonas y las reseñas aprobadas, y puede enviar una reseña, que entra pendiente.
-- Solo los usuarios de la tabla `editoras` cambian bares y zonas, y ven, aprueban o borran reseñas.
+- Solo los usuarios de la tabla `editoras` cambian bares y zonas, y ven y resuelven sugerencias y reseñas.
+- Cualquiera puede mandar una sugerencia, pero no leer las de otros: solo consultar el estado de las propias, con el id que generó su navegador.
+- Hay un tope de 200 sugerencias sin revisar.
 - Hay un tope de 30 reseñas sin revisar por bar y 300 en total, para frenar el spam.
 
 ## Si Supabase no responde

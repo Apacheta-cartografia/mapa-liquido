@@ -26,13 +26,14 @@
   <link rel="preconnect" href="https://unpkg.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="styles.css?v=8">
-  <link rel="stylesheet" href="admin.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="admin.css?v=9">
   <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous" defer></script>
-  <script src="datos.js?v=8" defer></script>
-  <script src="app.js?v=8" defer></script>
-  <script src="resenas.js?v=8" defer></script>
-  <script src="admin.js?v=8" defer></script>
+  <script src="datos.js?v=9" defer></script>
+  <script src="app.js?v=9" defer></script>
+  <script src="resenas.js?v=9" defer></script>
+  <script src="admin.js?v=9" defer></script>
+  <script src="sugerencias.js?v=9" defer></script>
 </head>
 <body>
   <div class="app" id="app">
@@ -86,12 +87,13 @@
         <section class="view" id="listView">
           <header class="sheet-head" id="sheetHead">
             <h1 class="sheet-title" id="listTitle">Elegí tu próxima parada</h1>
+            <button class="suggest-button" id="suggestBar" type="button" aria-label="Sugerir un bar" hidden>+ Sugerir</button>
             <p class="sheet-sub"><span id="resultsMeta" aria-live="polite"></span><span id="listIntro">Bares del Gran Mendoza</span></p>
           </header>
           <div class="admin-tools" id="adminTools" hidden>
             <p class="notice" id="demoNotice" hidden><strong>Modo de prueba.</strong> Los cambios quedan solo en este dispositivo.</p>
             <button class="button button--primary" id="addBar" type="button">+ Bar</button>
-            <button class="button button--ghost" id="openPending" type="button">Reseñas</button>
+            <button class="button button--ghost" id="openPending" type="button">Aprobar</button>
             <button class="button button--ghost" id="openZones" type="button">Zonas</button>
             <label class="check"><input id="onlyPending" type="checkbox"><span>Ver solo los que faltan verificar</span></label>
           </div>
@@ -202,8 +204,38 @@
           <button class="back-link" id="pendingBack" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Volver</span>
           </button>
-          <h2 class="sheet-title" id="pendingTitle">Reseñas por aprobar</h2>
+          <h2 class="sheet-title" id="pendingTitle">Por aprobar</h2>
           <div id="pendingList" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="suggestView" hidden aria-labelledby="suggestTitle">
+          <button class="back-link" id="suggestBack" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Cancelar</span>
+          </button>
+          <h2 class="sheet-title" id="suggestTitle">Sugerir un bar</h2>
+          <p class="sheet-intro">Vos lo vas a ver enseguida en tu mapa, sujeto a aprobación. El resto lo ve cuando Flavia lo apruebe.</p>
+          <form id="suggestForm" class="form" novalidate>
+            <div class="field">
+              <label for="s-nombre">Nombre del bar</label>
+              <input id="s-nombre" name="nombre" type="text" maxlength="120" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="s-direccion">Dirección</label>
+              <input id="s-direccion" name="direccion" type="text" maxlength="160" autocomplete="off" placeholder="Opcional. Calle y número">
+            </div>
+            <div class="field">
+              <label for="s-instagram">Instagram</label>
+              <input id="s-instagram" name="instagram" type="text" maxlength="200" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Opcional. @usuario">
+            </div>
+            <div class="field">
+              <label for="s-comentario">Contale algo a Flavia</label>
+              <textarea id="s-comentario" name="comentario" rows="3" maxlength="500" placeholder="Opcional. Lo lee solo Flavia"></textarea>
+            </div>
+            <button class="button button--ghost button--full" id="suggestMove" type="button">Mover el pin en el mapa</button>
+            <input class="trap" name="apellido" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="form-error" id="suggestError" role="alert" hidden></p>
+            <button class="button button--primary button--full" id="suggestSend" type="submit">Enviar sugerencia</button>
+          </form>
         </section>
 
         <section class="view" id="zonesView" hidden aria-labelledby="zonesTitle">

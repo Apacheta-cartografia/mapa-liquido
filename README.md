@@ -36,6 +36,7 @@ index.html          Estructura de la página y del panel "Acerca de".
 styles.css          Sistema visual, componentes y adaptación mobile-first.
 datos.js            Conexión con Supabase y modo de prueba.
 resenas.js          Reseñas del público.
+sugerencias.js      Bares sugeridos por el público.
 admin.js, admin.css Edición de Flavia.
 supabase/           Tablas y permisos de la base.
 app.js              Carga de datos, mapa, filtros, lista, fichas y modal.

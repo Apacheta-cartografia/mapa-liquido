@@ -96,6 +96,16 @@
       pendientes: () => asEditor('/rest/v1/resenas?select=id,bar_id,nombre,texto,creada&aprobada=is.false&order=creada.asc'),
       aprobarResena: (id) => asEditor(`/rest/v1/resenas?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { aprobada: true } }),
       borrarResena: (id) => asEditor(`/rest/v1/resenas?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' }),
+      async enviarSugerencia(sugerencia) {
+        try {
+          await request('/rest/v1/sugerencias', { method: 'POST', prefer: 'return=minimal', body: sugerencia });
+        } catch (error) {
+          if (error.status !== 409) throw error; // 409: ya había llegado en un intento anterior
+        }
+      },
+      estadosSugerencias: (ids) => request('/rest/v1/rpc/estado_sugerencias', { method: 'POST', body: { ids } }),
+      sugerencias: () => asEditor('/rest/v1/sugerencias?select=id,nombre,direccion,instagram,comentario,lon,lat,creada&estado=eq.pendiente&order=creada.asc'),
+      resolverSugerencia: (id, estado) => asEditor(`/rest/v1/sugerencias?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { estado } }),
       esEditora: () => Boolean(session),
       async entrar(clave) {
         try {
@@ -127,7 +137,7 @@
 
   function createDemo() {
     const KEY = 'mapa-liquido-prueba';
-    const read = () => ({ cambios: [], zonas: [], resenas: [], editora: false, ...readJson(localStorage, KEY) });
+    const read = () => ({ cambios: [], zonas: [], resenas: [], sugerencias: [], editora: false, ...readJson(localStorage, KEY) });
     const write = (change) => {
       const db = read();
       change(db);
@@ -159,6 +169,12 @@
       pendientes: async () => read().resenas.filter((item) => !item.aprobada),
       aprobarResena: async (id) => write((db) => { db.resenas.find((item) => item.id === id).aprobada = true; }),
       borrarResena: async (id) => write((db) => { db.resenas = db.resenas.filter((item) => item.id !== id); }),
+      enviarSugerencia: async (sugerencia) => write((db) => {
+        db.sugerencias.push({ ...sugerencia, estado: 'pendiente', creada: new Date().toISOString() });
+      }),
+      estadosSugerencias: async (ids) => read().sugerencias.filter((item) => ids.includes(item.id)),
+      sugerencias: async () => read().sugerencias.filter((item) => item.estado === 'pendiente'),
+      resolverSugerencia: async (id, estado) => write((db) => { db.sugerencias.find((item) => item.id === id).estado = estado; }),
       esEditora: () => read().editora,
       entrar: async () => write((db) => { db.editora = true; }),
       activar: async () => write((db) => { db.editora = true; }),
